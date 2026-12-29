@@ -33,17 +33,15 @@ jobs:
             - name: Run Vitest tests
               run: pnpm test
 
-    publish-preview:
+    build-preview:
         # Prevent this job from running on forks and only publish for PRs opened by gka
         if: github.repository == 'svelteplot/svelteplot' && github.event.pull_request.draft == false && github.event.pull_request.user.login == 'gka'
         needs: test
         runs-on: ubuntu-latest
-        environment:
-            name: npm
         permissions:
             contents: read
-            pull-requests: write
-            id-token: write # npm trusted publishing (OIDC)
+        outputs:
+            version: ${{ steps.pack.outputs.version }}
 
         steps:
             - uses: actions/checkout@v4
@@ -57,9 +55,8 @@ jobs:
             - name: Setup Node.js
               uses: actions/setup-node@v4
               with:
-                  node-version: '24' # trusted publishing needs npm 11.5.1+, Node 22 ships npm 10
+                  node-version: '22'
                   cache: 'pnpm'
-                  registry-url: 'https://registry.npmjs.org'
 
             - name: Install dependencies
               run: pnpm install
@@ -104,14 +101,50 @@ jobs:
 
                   echo "Generated version: $(node -p "require('./package.json').version")"
 
-            - name: Publish to npm
+            - name: Pack
+              id: pack
               working-directory: packages/svelteplot
-              run: npm publish --tag pr-${{ github.event.pull_request.number }} --access public
+              run: |
+                  npm pack
+                  echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
-            # Save version for use in PR comment
-            - name: Save version
-              run: echo "PACKAGE_VERSION=$(node -p "require('./packages/svelteplot/package.json').version")" >> $GITHUB_ENV
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: preview-package
+                  path: packages/svelteplot/svelteplot-*.tgz
+                  if-no-files-found: error
+                  retention-days: 1
 
+    # Kept apart from the build so that no dependency code runs with id-token access
+    publish-preview:
+        needs: build-preview
+        runs-on: ubuntu-latest
+        environment:
+            name: npm
+        permissions:
+            id-token: write # npm trusted publishing (OIDC)
+
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: preview-package
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '24' # trusted publishing needs npm 11.5.1+, Node 22 ships npm 10
+                  registry-url: 'https://registry.npmjs.org'
+
+            - name: Publish to npm
+              run: npm publish ./svelteplot-*.tgz --ignore-scripts --tag pr-${{ github.event.pull_request.number }} --access public
+
+    comment-preview:
+        needs: [build-preview, publish-preview]
+        runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
+
+        steps:
             - name: Comment on PR
               uses: peter-evans/create-or-update-comment@v3
               with:
@@ -119,13 +152,13 @@ jobs:
                   body: |
                       📦 Preview package for this PR is published!
 
-                      Version: `${{ env.PACKAGE_VERSION }}`
+                      Version: `${{ needs.build-preview.outputs.version }}`
 
                       Install it with:
                       ```bash
                       npm install svelteplot@pr-${{ github.event.pull_request.number }}
                       # or install the specific version
-                      npm install svelteplot@${{ env.PACKAGE_VERSION }}
+                      npm install svelteplot@${{ needs.build-preview.outputs.version }}
                       ```
                   reactions: '+1, rocket'
                   edit-mode: replace
