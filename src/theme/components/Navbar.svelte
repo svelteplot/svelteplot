@@ -3,7 +3,7 @@
     import themeOptions from 'virtual:sveltepress/theme-default';
     import Discord from './icons/Discord.svelte';
     import Github from './icons/Github.svelte';
-    import { scrollDirection } from './layout';
+    import { scrollDirection, sidebar } from './layout';
     import Logo from './Logo.svelte';
     import MobileSubNav from './MobileSubNav.svelte';
     import NavbarMobile from './NavbarMobile.svelte';
@@ -12,7 +12,6 @@
 
     const routeId = $derived(page.route.id);
     const isHome = $derived(routeId === '/');
-    const hasError = $derived(page.error);
 </script>
 
 <header class="header" class:hidden-in-mobile={$scrollDirection === 'down'}>
@@ -46,7 +45,7 @@
             </div>
         </nav>
     </div>
-    {#if !isHome}
+    {#if !isHome && $sidebar}
         <MobileSubNav />
     {/if}
 </header>
