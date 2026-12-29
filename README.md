@@ -49,7 +49,7 @@ pnpm test:visual
 This will generate screenshots and compare them with the expected results.
 
 ```bash
-pnpm vi:report
+pnpm vr:report
 ```
 
 To see the differences side by side you can open http://localhost:5173/\_\_vr/report.html
