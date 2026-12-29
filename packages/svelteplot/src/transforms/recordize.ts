@@ -30,10 +30,13 @@ export function recordizeX(
         // the data is a raw value array
         const { x: _x, x1: _x1, x2: _x2, ...nonXChannels } = channels;
         return {
-            data: data.map((value, index) => ({
-                [RAW_VALUE]: value,
-                [INDEX]: index
-            })) as DataRecord[],
+            data: withSource(
+                data.map((value, index) => ({
+                    [RAW_VALUE]: value,
+                    [INDEX]: index
+                })) as DataRecord[],
+                data
+            ),
             ...nonXChannels,
             x: RAW_VALUE,
             ...(withIndex ? { y: INDEX } : {})
@@ -58,10 +61,13 @@ export function recordizeY(
         // the data is a raw value array
         const { y: _y, y1: _y1, y2: _y2, ...nonYChannels } = channels;
         return {
-            data: Array.from(data).map((value, index) => ({
-                [INDEX]: index,
-                [RAW_VALUE]: value
-            })) as DataRecord[],
+            data: withSource(
+                Array.from(data).map((value, index) => ({
+                    [INDEX]: index,
+                    [RAW_VALUE]: value
+                })) as DataRecord[],
+                data
+            ),
             ...nonYChannels,
             ...(withIndex ? { x: INDEX } : {}),
             y: RAW_VALUE
@@ -87,12 +93,15 @@ export function recordizeXY({
         channels.y === undefined
     ) {
         return {
-            data: (data as [number, number][]).map(([x, y, ...rest], i) => ({
-                [RAW_VALUE]: [x, y, ...rest],
-                [INDEX]: i,
-                [X]: x,
-                [Y]: y
-            })) as DataRecord[],
+            data: withSource(
+                (data as [number, number][]).map(([x, y, ...rest], i) => ({
+                    [RAW_VALUE]: [x, y, ...rest],
+                    [INDEX]: i,
+                    [X]: x,
+                    [Y]: y
+                })) as DataRecord[],
+                data
+            ),
             ...channels,
             x: X,
             y: Y
@@ -112,10 +121,13 @@ export function recordize({
     if (!data) return { data, ...channels };
     if (!isDataRecord(data[0])) {
         return {
-            data: data.map((d, i) => ({
-                [RAW_VALUE]: d,
-                [INDEX]: i
-            })) as DataRecord[],
+            data: withSource(
+                data.map((d, i) => ({
+                    [RAW_VALUE]: d,
+                    [INDEX]: i
+                })) as DataRecord[],
+                data
+            ),
             ...channels
         };
     }

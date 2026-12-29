@@ -26,7 +26,7 @@
     }
 
     import { getContext, untrack, type Snippet } from 'svelte';
-    import { CHANNEL_SCALE, INDEX } from './constants.js';
+    import { CHANNEL_SCALE, INDEX, SOURCE_INDEX } from './constants.js';
     import type {
         ScaledChannelName,
         MarkType,
@@ -45,14 +45,14 @@
     } from './types/index.js';
     import { isEqual } from 'es-toolkit';
     import { getUsedScales, projectXY, projectX, projectY } from './helpers/scales.js';
-    import { getSource } from './helpers/sourceData.js';
+    import { getSource, getSourceIndex } from './helpers/sourceData.js';
     import { testFilter, isValid } from './helpers/index.js';
     import { resolveChannel, resolveProp } from './helpers/resolve.js';
     import { RENAME } from './transforms/rename.js';
     import { dodgeX, dodgeY } from './transforms/dodge.js';
 
     let {
-        data = [],
+        data: markData = [],
         children,
         type,
         channels = [],
@@ -102,10 +102,21 @@
     const globalFacetChannels = $derived(
         facet &&
             facet.data &&
-            ((facetMode === 'auto' && getSource(facet.data) === getSource(data)) ||
+            ((facetMode === 'auto' && getSource(facet.data) === getSource(markData)) ||
                 facetMode === 'include')
             ? { fx: facet.x, fy: facet.y }
             : {}
+    );
+
+    // The global facet accessors may depend on the row index, so we remember
+    // which index each row had before the mark sorted its data.
+    const data: Datum[] = $derived(
+        typeof globalFacetChannels.fx === 'function' || typeof globalFacetChannels.fy === 'function'
+            ? markData.map((d, i) => {
+                  const index = getSourceIndex(markData, i);
+                  return { [INDEX]: index, ...d, [SOURCE_INDEX]: index };
+              })
+            : markData
     );
 
     // Options merged with global facet channels, without __firstFacet.

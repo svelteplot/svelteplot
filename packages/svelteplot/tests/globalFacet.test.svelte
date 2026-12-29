@@ -3,14 +3,16 @@
     import type { ComponentProps } from 'svelte';
 
     interface Props {
-        data: { x: number; y: number; group: string }[];
+        data: { x: number; y: number; group: string }[] | number[];
+        facet?: any;
+        textArgs?: Partial<ComponentProps<typeof Text>>;
         dotArgs?: Partial<ComponentProps<typeof Dot>>;
     }
 
-    let { data, dotArgs = {} }: Props = $props();
+    let { data, facet = 'group', textArgs = {}, dotArgs = {} }: Props = $props();
 </script>
 
-<Plot axes={false} width={400} height={300} facet={{ data, x: 'group' }}>
-    <Text {data} x="x" y="y" text="group" />
+<Plot axes={false} width={400} height={300} facet={{ data: data as any, x: facet }}>
+    <Text {data} x="x" y="y" text="group" {...textArgs as any} />
     <Dot {data} x="x" y="y" {...dotArgs as any} />
 </Plot>
