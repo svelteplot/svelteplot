@@ -301,4 +301,16 @@ describe('Density mark', () => {
             expect(y).toBeLessThanOrEqual(200);
         }
     });
+
+    it('applies svgFilter to each path', () => {
+        const { container } = render(DensityTest, {
+            props: {
+                plotArgs: {},
+                densityArgs: { data: testData, x: 'x', y: 'y', svgFilter: 'url(#blur)' }
+            }
+        });
+        const paths = [...container.querySelectorAll('g[aria-label="density"] > path')];
+        expect(paths.length).toBeGreaterThan(0);
+        expect(paths.every((p) => p.getAttribute('filter') === 'url(#blur)')).toBe(true);
+    });
 });
