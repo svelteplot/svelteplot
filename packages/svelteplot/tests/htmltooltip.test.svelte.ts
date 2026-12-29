@@ -150,4 +150,56 @@ describe('HTMLTooltip (faceted)', () => {
         const tooltip = container.querySelector('.svelteplot-tooltip') as HTMLElement;
         expect(tooltip.classList.contains('hide')).toBe(true);
     });
+
+    // Regression tests for #561: zero is a valid position, not a missing one.
+    // Axes are off and margin is 0, so the plot body is exactly 200×100px.
+    it('positions the tooltip on a datum with y = 0', async () => {
+        const { container } = render(HTMLTooltipTest, {
+            props: {
+                plotArgs: defaultPlotArgs,
+                tooltipArgs: {
+                    data: [{ x: 50, y: 0 }],
+                    x: 'x',
+                    y: 'y'
+                }
+            }
+        });
+
+        await tick();
+        const plotBody = container.querySelector('.plot-body') as HTMLElement;
+
+        // x=50 → 100px, y=0 → bottom of the plot (100px)
+        pointerMove(plotBody, 100, 98);
+        await tick();
+
+        const tooltip = container.querySelector('.svelteplot-tooltip') as HTMLElement;
+        expect(tooltip.classList.contains('hide')).toBe(false);
+        expect(parseFloat(tooltip.style.left)).toBeCloseTo(100);
+        expect(parseFloat(tooltip.style.top)).toBeCloseTo(100);
+    });
+
+    it('positions the tooltip on a datum with x = 0 inside a centered domain', async () => {
+        const { container } = render(HTMLTooltipTest, {
+            props: {
+                plotArgs: { ...defaultPlotArgs, x: { domain: [-50, 50] } },
+                tooltipArgs: {
+                    data: [{ x: 0, y: 50 }],
+                    x: 'x',
+                    y: 'y'
+                }
+            }
+        });
+
+        await tick();
+        const plotBody = container.querySelector('.plot-body') as HTMLElement;
+
+        // x=0 → horizontal center (100px), y=50 → vertical center (50px)
+        pointerMove(plotBody, 100, 50);
+        await tick();
+
+        const tooltip = container.querySelector('.svelteplot-tooltip') as HTMLElement;
+        expect(tooltip.classList.contains('hide')).toBe(false);
+        expect(parseFloat(tooltip.style.left)).toBeCloseTo(100);
+        expect(parseFloat(tooltip.style.top)).toBeCloseTo(50);
+    });
 });
