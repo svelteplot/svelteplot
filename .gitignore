@@ -16,3 +16,5 @@ test-results
 /static/__vr
 svelte-errors-pr.log
 /vendor
+/packages/svelteplot/README.md
+/packages/svelteplot/LICENSE.md
