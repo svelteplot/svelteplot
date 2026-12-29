@@ -164,6 +164,9 @@ You can pass options to the facet layout via the `facet` prop on `<Plot>`. It ac
 - `data`: the dataset to facet by (required)
 - `x`: the column to facet by horizontally (optional)
 - `y`: the column to facet by vertically (optional)
-- `axis`: which axis to show for facet labels (`'top'`, `'bottom', `'left'`, `'right'`, or `false`) (optional)
-- `axisProps`: props to pass to the facet axis (optional)
-- `axisOptions`: options to pass to the facet axis (optional)
+
+The facet labels are configured through the `fx` and `fy` options on `<Plot>`, as in the bar chart example above:
+
+- `axis`: where to show the facet labels: `'top'` or `'bottom'` for `fx`, `'left'` or `'right'` for `fy`, or `false` to hide them (optional)
+- `axisProps`: props to pass to the facet axis, such as `tickFontSize` (optional)
+- `axisOptions`: options to pass to the facet axis, such as `dy` (optional)

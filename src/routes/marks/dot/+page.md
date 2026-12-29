@@ -186,15 +186,21 @@ The `symbol` channel accepts a string name to pick from the built-in set:
     y={0}
     symbol="name"
     r={7}
-    fill={(d) => strokeOnly.has(d.name) ? null : 'currentColor'}
-    stroke={(d) => strokeOnly.has(d.name) ? 'currentColor' : null} />
+    fill={{
+      value: (d) => strokeOnly.has(d.name) ? 'none' : 'currentColor',
+      scale: null
+    }}
+    stroke={{
+      value: (d) => strokeOnly.has(d.name) ? 'currentColor' : 'none',
+      scale: null
+    }} />
   <Text
     {data}
     x="x"
     y={0}
     text="name"
     lineAnchor="top"
-    dy={12} />
+    dy={(d) => (d.x % 2 ? 26 : 12)} />
 </Plot>
 ```
 
