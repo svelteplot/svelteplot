@@ -10,7 +10,11 @@
         "strict": true,
         "moduleResolution": "bundler",
         "module": "esnext",
-        "target": "esnext"
+        "target": "esnext",
+        "paths": {
+            "svelteplot": ["./src/index.ts"],
+            "svelteplot/*": ["./src/*"]
+        }
     },
     "include": [
         "src/**/*.ts",
