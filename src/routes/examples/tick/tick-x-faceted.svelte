@@ -1,6 +1,7 @@
 <script module>
     export const title = 'Faceted barcode';
-    export const description = `Based on an example from <a href="https://observablehq.com/@observablehq/plot-barcode">Observable Plot</a>, this chart shows the age distribution of the population in each US state as horizontal ticks. The x position of each tick represents the share of the state's population in that age group.`;
+    export const description =
+        'Each vertical tick shows the body mass of one penguin, with a separate panel for each species.';
     export const data = { penguins: '/data/penguins.csv' };
 </script>
 
