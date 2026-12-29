@@ -347,4 +347,20 @@ describe('Contour mark — scatter interpolation mode', () => {
         expect(X[1]).toBeCloseTo(width, 6);
         expect(Y[1]).toBeCloseTo(height, 6);
     });
+
+    it('applies svgFilter to each path', () => {
+        const { container } = render(ContourTest, {
+            props: {
+                contourArgs: {
+                    data: linearGrid,
+                    width: GRID_W,
+                    height: GRID_H,
+                    svgFilter: 'url(#blur)'
+                }
+            }
+        });
+        const all = [...paths(container)];
+        expect(all.length).toBeGreaterThan(0);
+        expect(all.every((p) => p.getAttribute('filter') === 'url(#blur)')).toBe(true);
+    });
 });
