@@ -68,6 +68,8 @@
         /** CSS image-rendering property (default `"auto"`) */
         imageRendering?: string;
         clipPath?: string;
+        /** SVG filter attribute applied to the raster image */
+        svgFilter?: string | (() => string | undefined);
     }
 
     import type {
@@ -91,6 +93,7 @@
     import { X, Y, RAW_VALUE } from '../transforms/recordize.js';
     import { scaleLinear } from 'd3-scale';
     import { getPlotDefaults } from '../hooks/plotDefaults.js';
+    import { resolveProp } from '../helpers/resolve.js';
 
     const DEFAULTS = {
         ...getPlotDefaults().raster
@@ -112,8 +115,12 @@
         blur = 0,
         interpolate,
         imageRendering = 'auto',
+        svgFilter: rawSvgFilter,
         ...options
     }: RasterMarkProps = $derived({ ...DEFAULTS, ...markProps });
+
+    // the raster is a single image, so accessor functions are called without a datum
+    const svgFilter = $derived(resolveProp(rawSvgFilter, null, undefined));
 
     const plot = usePlot();
 
@@ -420,6 +427,7 @@
                 preserveAspectRatio="none"
                 clip-path={options.clipPath}
                 image-rendering={imageRendering}
+                filter={svgFilter}
                 href={result.canvas.toDataURL()} />
         {/if}
     {/snippet}

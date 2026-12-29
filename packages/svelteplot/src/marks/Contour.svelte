@@ -116,6 +116,8 @@
         opacity?: number;
         strokeMiterlimit?: number;
         clipPath?: string;
+        /** SVG filter attribute applied to each path; ignored when rendering to canvas */
+        svgFilter?: string;
         class?: string;
         /** Render using a canvas element instead of SVG paths. */
         canvas?: boolean;
@@ -197,6 +199,7 @@
         opacity,
         strokeMiterlimit = 1,
         clipPath,
+        svgFilter,
         class: className = '',
         canvas = false,
         ...options
@@ -676,6 +679,7 @@
             {opacity}
             {strokeMiterlimit}
             {clipPath}
+            {svgFilter}
             className={className || undefined}
             ariaLabel="contour"
             {canvas}
