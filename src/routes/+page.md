@@ -10,6 +10,9 @@ actions:
   - label: Examples
     to: /examples
     type: flat
+  - label: Tutorial
+    to: /tutorial
+    type: flat
 examples:
   - area/smoothed-area
   - area/density

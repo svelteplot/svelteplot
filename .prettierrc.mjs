@@ -25,6 +25,13 @@ const config = {
             }
         },
         {
+            files: 'src/content/tutorial/**/*.svelte',
+            options: {
+                tabWidth: 2,
+                printWidth: 60
+            }
+        },
+        {
             files: '**/routes/examples/**/*.svelte',
             options: {
                 printWidth: 60
