@@ -394,4 +394,15 @@ describe('AxisX mark', () => {
         );
         expect(ticks.length).toBeGreaterThan(2);
     });
+
+    it('ignores null, NaN and duplicate tick values', () => {
+        const { container } = render(AxisXTest, {
+            props: {
+                plotArgs: { width: 400, x: { domain: [0, 100] } },
+                axisArgs: { data: [0, NaN, 20, 20, null, 80] as any }
+            }
+        });
+
+        expect(container.querySelectorAll('g.axis-x > g.tick').length).toBe(3);
+    });
 });

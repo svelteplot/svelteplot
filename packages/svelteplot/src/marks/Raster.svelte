@@ -91,6 +91,7 @@
     import { X, Y, RAW_VALUE } from '../transforms/recordize.js';
     import { scaleLinear } from 'd3-scale';
     import { getPlotDefaults } from '../hooks/plotDefaults.js';
+    import { resolveProp } from '../helpers/resolve.js';
 
     const DEFAULTS = {
         ...getPlotDefaults().raster
@@ -115,7 +116,10 @@
         ...options
     }: RasterMarkProps = $derived({ ...DEFAULTS, ...markProps });
 
-    const svgFilter = $derived((markProps as any).svgFilter as string | undefined);
+    // the raster is a single image, so accessor functions are called without a datum
+    const svgFilter = $derived(
+        resolveProp((options as any).svgFilter, null, undefined) as string | undefined
+    );
 
     const plot = usePlot();
 
