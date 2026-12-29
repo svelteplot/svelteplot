@@ -151,7 +151,7 @@ describe('Raster mark', () => {
     ])('resolves svgFilter from %s', (_, svgFilter) => {
         const { container } = render(RasterTest, {
             props: {
-                rasterArgs: { data: [0, 1, 2, 3], width: 2, height: 2, svgFilter } as any
+                rasterArgs: { data: [0, 1, 2, 3], width: 2, height: 2, svgFilter }
             }
         });
         expect(container.querySelector('image')?.getAttribute('filter')).toBe('url(#blur)');
