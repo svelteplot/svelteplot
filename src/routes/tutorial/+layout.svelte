@@ -44,6 +44,7 @@
         }
     }
     .tutorial-shell {
+        color-scheme: light;
         /* sk-* CSS tokens used by the REPL components — mapped to svelteplot.dev colors */
         --sk-bg-1: #ffffff;
         --sk-bg-2: #f7f7f7;
@@ -87,27 +88,26 @@
         overflow: hidden;
     }
 
-    @media (prefers-color-scheme: dark) {
-        .tutorial-shell {
-            --sk-bg-1: #18181b;
-            --sk-bg-2: #222226;
-            --sk-bg-3: #2a2a2e;
-            --sk-bg-4: #333338;
-            --sk-fg-1: #f0f0f0;
-            --sk-fg-2: #cccccc;
-            --sk-fg-3: #aaaaaa;
-            --sk-fg-4: #777777;
-            --sk-border: #3a3a3e;
-            --sk-bg-selection: rgba(100, 150, 255, 0.35);
-            --sk-bg-unfocused-selection: rgba(100, 150, 255, 0.2);
-            /* CodeMirror syntax highlight colors — github-dark palette */
-            --shiki-color-text: #e6edf3;
-            --shiki-token-keyword: #ff7b72;
-            --shiki-token-function: #d2a8ff;
-            --shiki-token-comment: #8b949e;
-            --shiki-token-string: #a5d6ff;
-            --sk-code-atom: #79c0ff;
-        }
+    :global(html.dark) .tutorial-shell {
+        color-scheme: dark;
+        --sk-bg-1: #18181b;
+        --sk-bg-2: #222226;
+        --sk-bg-3: #2a2a2e;
+        --sk-bg-4: #333338;
+        --sk-fg-1: #f0f0f0;
+        --sk-fg-2: #cccccc;
+        --sk-fg-3: #aaaaaa;
+        --sk-fg-4: #777777;
+        --sk-border: #3a3a3e;
+        --sk-bg-selection: rgba(100, 150, 255, 0.35);
+        --sk-bg-unfocused-selection: rgba(100, 150, 255, 0.2);
+        /* CodeMirror syntax highlight colors — github-dark palette */
+        --shiki-color-text: #e6edf3;
+        --shiki-token-keyword: #ff7b72;
+        --shiki-token-function: #d2a8ff;
+        --shiki-token-comment: #8b949e;
+        --shiki-token-string: #a5d6ff;
+        --sk-code-atom: #79c0ff;
     }
 
     /* raised button style used by REPL components */

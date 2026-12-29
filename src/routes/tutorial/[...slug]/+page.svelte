@@ -9,6 +9,7 @@
     import { Workspace, type File, type Item } from '@sveltejs/repl/workspace';
     import type { PageProps } from './$types.js';
     import { MediaQuery, SvelteMap, SvelteSet } from 'svelte/reactivity';
+    import { isDark } from '../../../theme/components/layout';
     import { SVELTE_VERSION, SVELTEPLOT_VERSION } from '../versions.js';
 
     let { data }: PageProps = $props();
@@ -91,14 +92,6 @@
     let mobile_view = $state<'result' | 'code'>('result');
     const narrow = new MediaQuery('(max-width: 800px)', false);
     let solved = $state(false);
-    let dark_mode = $state(false);
-    $effect(() => {
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        dark_mode = mq.matches;
-        const handler = (e: MediaQueryListEvent) => (dark_mode = e.matches);
-        mq.addEventListener('change', handler);
-        return () => mq.removeEventListener('change', handler);
-    });
 
     const bundler = browser
         ? new Bundler({
@@ -344,7 +337,7 @@
                                     {bundler}
                                     status={null}
                                     error={null}
-                                    theme={dark_mode ? 'dark' : 'light'} />
+                                    theme={$isDark ? 'dark' : 'light'} />
                             {/if}
                         </div>
                     {/snippet}
@@ -577,13 +570,11 @@
     .prose-inner :global(.shiki span) {
         color: var(--shiki-light) !important;
     }
-    @media (prefers-color-scheme: dark) {
-        .prose-inner :global(.shiki) {
-            background-color: var(--shiki-dark-bg, var(--sk-bg-3)) !important;
-        }
-        .prose-inner :global(.shiki span) {
-            color: var(--shiki-dark) !important;
-        }
+    :global(:where(html.dark)) .prose-inner :global(.shiki) {
+        background-color: var(--shiki-dark-bg, var(--sk-bg-3)) !important;
+    }
+    :global(:where(html.dark)) .prose-inner :global(.shiki span) {
+        color: var(--shiki-dark) !important;
     }
 
     /* diff line highlighting */
