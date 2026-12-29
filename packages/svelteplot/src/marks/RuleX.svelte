@@ -1,7 +1,7 @@
 <!-- @component
     Renders vertical rule lines at specified x positions with customizable vertical range
 -->
-<script lang="ts" generics="Datum = DataRecord | RawValue">
+<script lang="ts" generics="Datum extends DataRecord | RawValue = DataRecord | RawValue">
     interface RuleXMarkProps extends Omit<BaseMarkProps<Datum>, 'fill' | 'fillOpacity'> {
         /** the input data array; each element becomes one vertical rule */
         data?: Datum[];
@@ -86,6 +86,9 @@
                         transform="translate({d.x}, 0)"
                         {style}
                         class={[styleClass]}
+                        filter={resolveProp(args.svgFilter, d.datum, undefined) as
+                            | string
+                            | undefined}
                         y1={(inset || insetTop) +
                             (d.y1 != null ? d.y1 : plot.options.marginTop + d.dy)}
                         y2={(d.y2 != null

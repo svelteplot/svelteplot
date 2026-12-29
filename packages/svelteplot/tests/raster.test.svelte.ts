@@ -144,4 +144,16 @@ describe('Raster mark', () => {
         const image = container.querySelector('image');
         expect(image).toBeNull();
     });
+
+    it.each([
+        ['a constant', 'url(#blur)'],
+        ['an accessor function', () => 'url(#blur)']
+    ])('resolves svgFilter from %s', (_, svgFilter) => {
+        const { container } = render(RasterTest, {
+            props: {
+                rasterArgs: { data: [0, 1, 2, 3], width: 2, height: 2, svgFilter }
+            }
+        });
+        expect(container.querySelector('image')?.getAttribute('filter')).toBe('url(#blur)');
+    });
 });

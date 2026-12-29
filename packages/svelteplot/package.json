@@ -56,7 +56,9 @@
     ],
     "scripts": {
         "prepack": "npx svelte-package --input src && node scripts/fix-js-imports.js dist",
+        "check": "svelte-check --tsconfig tsconfig.check.json --threshold error",
         "test": "vitest run",
+        "test:browser": "vitest run --config vitest.browser.config.js",
         "test:watch": "vitest"
     },
     "dependencies": {
@@ -74,7 +76,7 @@
         "d3-scale-chromatic": "^3.1.0",
         "d3-shape": "^3.2.0",
         "d3-time": "^3.1.0",
-        "es-toolkit": "^1.45.1",
+        "es-toolkit": "^1.53.1",
         "fast-equals": "^6.0.0",
         "interval-tree-1d": "^1.0.4",
         "merge-deep": "^3.0.3"
@@ -99,14 +101,17 @@
         "@types/topojson-client": "^3.1.5",
         "@testing-library/svelte": "^5.3.1",
         "@testing-library/user-event": "^14.6.1",
+        "@vitest/browser-playwright": "4.1.4",
+        "vitest-browser-svelte": "^2.1.1",
         "jsdom": "^27.4.0",
+        "playwright": "^1.52.0",
         "resize-observer-polyfill": "^1.5.1",
         "svelte": "5",
         "typescript": "^5.9.3",
         "tslib": "^2.8.1",
-        "vite": "^7.3.1",
+        "vite": "^7.3.8",
         "vitest": "^4.1.4",
-        "vitest-matchmedia-mock": "^2.0.3"
+        "vitest-matchmedia-mock": "^2.0.4"
     },
     "peerDependencies": {
         "svelte": "^5.43.0"

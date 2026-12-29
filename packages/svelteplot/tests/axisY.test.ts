@@ -287,4 +287,30 @@ describe('AxisY mark', () => {
         expect(texts[0].style.fill).toBe('red');
         expect(texts[1].style.fill).toBe('blue');
     });
+
+    it('ignores null, NaN and duplicate tick values', () => {
+        const { container } = render(AxisYTest, {
+            props: {
+                plotArgs: { height: 400, y: { domain: [0, 100] } },
+                axisArgs: { data: [0, NaN, 20, 20, null, 80] as any }
+            }
+        });
+
+        expect(container.querySelectorAll('g.axis-y > g.tick').length).toBe(3);
+    });
+
+    it.each([
+        [undefined, true],
+        ['start', false]
+    ])('right-aligns left axis labels unless textAnchor is set (%s)', (textAnchor, expected) => {
+        const { container } = render(AxisYTest, {
+            props: {
+                plotArgs: { height: 400, y: { domain: [0, 100] } },
+                axisArgs: { textAnchor } as any
+            }
+        });
+        const labels = [...container.querySelectorAll('g.axis-y > g.tick text')];
+        expect(labels.length).toBeGreaterThan(0);
+        expect(labels.every((l) => l.classList.contains('is-left') === expected)).toBe(true);
+    });
 });

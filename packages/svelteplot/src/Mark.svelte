@@ -26,7 +26,7 @@
     }
 
     import { getContext, untrack, type Snippet } from 'svelte';
-    import { CHANNEL_SCALE, INDEX } from './constants.js';
+    import { CHANNEL_SCALE, INDEX, SOURCE_INDEX } from './constants.js';
     import type {
         ScaledChannelName,
         MarkType,
@@ -45,13 +45,14 @@
     } from './types/index.js';
     import { isEqual } from 'es-toolkit';
     import { getUsedScales, projectXY, projectX, projectY } from './helpers/scales.js';
+    import { getSource, getSourceIndex } from './helpers/sourceData.js';
     import { testFilter, isValid } from './helpers/index.js';
     import { resolveChannel, resolveProp } from './helpers/resolve.js';
     import { RENAME } from './transforms/rename.js';
     import { dodgeX, dodgeY } from './transforms/dodge.js';
 
     let {
-        data = [],
+        data: markData = [],
         children,
         type,
         channels = [],
@@ -98,18 +99,33 @@
     // let mark2 = $state(mark);
     const facetMode = $derived(options.facet || 'auto');
 
-    const optionsWithAutoFacet = $derived({
-        ...options,
-        __firstFacet: left && top,
-        ...(facet &&
-        facet.data &&
-        ((facetMode === 'auto' && facet.data === data) || facetMode === 'include')
-            ? {
-                  fx: facet.x,
-                  fy: facet.y
-              }
-            : {})
-    });
+    const globalFacetChannels = $derived(
+        facet &&
+            facet.data &&
+            ((facetMode === 'auto' && getSource(facet.data) === getSource(markData)) ||
+                facetMode === 'include')
+            ? { fx: facet.x, fy: facet.y }
+            : {}
+    );
+
+    // The global facet accessors may depend on the row index, so we remember
+    // which index each row had before the mark sorted its data.
+    const data: Datum[] = $derived(
+        typeof globalFacetChannels.fx === 'function' || typeof globalFacetChannels.fy === 'function'
+            ? markData.map((d, i) => {
+                  const index = getSourceIndex(markData, i);
+                  return { [INDEX]: index, ...d, [SOURCE_INDEX]: index };
+              })
+            : markData
+    );
+
+    // Options merged with global facet channels, without __firstFacet.
+    // Used for data filtering and channel resolution so that global-facet
+    // marks are correctly filtered per panel and have fx/fy values resolved.
+    const optionsWithFacet = $derived({ ...options, ...globalFacetChannels });
+
+    // Same but includes __firstFacet for mark registration / getEmptyFacets.
+    const optionsWithAutoFacet = $derived({ ...optionsWithFacet, __firstFacet: left && top });
 
     let added = false;
 
@@ -145,7 +161,7 @@
         data
             .map((d, i) => ({ ...d, [INDEX]: i }))
             .flatMap((row, index) => {
-                const channels = options as Record<ChannelName, ChannelAccessor<Datum>>;
+                const channels = optionsWithFacet as Record<ChannelName, ChannelAccessor<Datum>>;
                 if (!testFacet(row, channels) || !testFilter(row, channels)) return [];
                 const out: ResolvedDataRecord<Datum> = {
                     datum: row,
@@ -156,10 +172,13 @@
                     ScaleName
                 ][]) {
                     // check if the mark has defined an accessor for this channel
-                    if ((options as any)?.[channel] !== undefined && out[channel] === undefined) {
+                    if (
+                        (optionsWithFacet as any)?.[channel] !== undefined &&
+                        out[channel] === undefined
+                    ) {
                         // resolve value
-                        out[channel] = resolveChannel(channel, row, options as any);
-                        if ((options as any)[channel] === INDEX) {
+                        out[channel] = resolveChannel(channel, row, optionsWithFacet as any);
+                        if ((optionsWithFacet as any)[channel] === INDEX) {
                             const scale = plot.scales[CHANNEL_SCALE[channel]];
                             if (scale.type === 'band' || scale.type === 'point') {
                                 out[channel] = scale.domain[out[channel] % scale.domain.length];
@@ -280,7 +299,7 @@
                 ][]) {
                     // check if the mark has defined an accessor for this channel
                     if (
-                        (options as any)?.[channel] != null &&
+                        (optionsWithFacet as any)?.[channel] != null &&
                         (out as any)[channel] === undefined
                     ) {
                         // resolve value

@@ -21,7 +21,7 @@ SveltePlot is a visualization framework based on the [layered grammar of graphic
 - **Svelte 5.x**: Component framework with modern reactivity
 - **TypeScript**: Type safety and developer experience
 - **D3.js ecosystem**: Data manipulation and mathematical utilities
-    - `d3-array`, `d3-scale`, `d3-shape`, `d3-color`, `d3-interpolate`, etc.
+  - `d3-array`, `d3-scale`, `d3-shape`, `d3-color`, `d3-interpolate`, etc.
 - **Vite**: Build tool and development server
 - **Vitest**: Unit testing framework
 - **SvelteKit**: Application framework for routing and SSR (for docs)
@@ -36,38 +36,44 @@ SveltePlot is a visualization framework based on the [layered grammar of graphic
 ## Project Structure
 
 ```
-src/
-├── lib/                    # Main library code (exported package)
-│   ├── Plot.svelte        # Main Plot component (public API)
-│   ├── core/              # Core plotting functionality
-│   │   ├── Plot.svelte    # Core plot implementation
-│   │   ├── scales/        # Scale definitions and utilities
-│   │   └── layout/        # Layout and coordinate systems
-│   ├── marks/             # Visualization marks (shapes/elements)
-│   │   ├── index.ts       # Mark exports
-│   │   ├── Dot.svelte     # Scatter plot points
-│   │   ├── Line.svelte    # Line charts
-│   │   ├── Bar.svelte     # Bar charts (X and Y variants)
-│   │   ├── Area.svelte    # Area charts
-│   │   ├── Arrow.svelte   # Vector fields
-│   │   ├── Grid.svelte    # Grid lines
-│   │   └── Axis.svelte    # Coordinate axes
-│   ├── transforms/        # Data transformation utilities
-│   │   ├── index.ts       # Transform exports
-│   │   ├── bin.ts         # Histogram binning
-│   │   ├── group.ts       # Data grouping
-│   │   ├── filter.ts      # Data filtering
-│   │   └── regression.ts  # Statistical models
-│   ├── types/             # TypeScript type definitions
-│   ├── helpers/           # Utility functions
-│   └── constants.ts       # Global constants
-├── routes/                # Documentation and examples
-│   ├── examples/          # Interactive examples
-│   ├── features/          # Feature documentation
-│   └── getting-started/   # Tutorials
-└── tests/                 # Test suites
-    ├── *.test.ts          # Unit tests
-    └── *.test.svelte      # Component tests
+packages/svelteplot/        # Main library code (published package)
+├── src/
+│   ├── Plot.svelte         # Main Plot component (public API)
+│   ├── Mark.svelte         # Base component wrapped by the marks
+│   ├── core/               # Core plotting functionality
+│   │   ├── Plot.svelte     # Core plot implementation
+│   │   └── Facet.svelte    # Faceting (with FacetAxes and FacetGrid)
+│   ├── marks/              # Visualization marks (shapes/elements)
+│   │   ├── index.ts        # Mark exports
+│   │   ├── Dot.svelte      # Scatter plot points
+│   │   ├── Line.svelte     # Line charts
+│   │   ├── BarX.svelte     # Bar charts (also BarY)
+│   │   ├── Area.svelte     # Area charts
+│   │   ├── Arrow.svelte    # Vector fields
+│   │   ├── GridX.svelte    # Grid lines (also GridY)
+│   │   ├── AxisX.svelte    # Coordinate axes (also AxisY)
+│   │   └── helpers/        # Shared mark helpers, incl. canvas renderers
+│   ├── transforms/         # Data transformation utilities
+│   │   ├── index.ts        # Transform exports
+│   │   ├── bin.ts          # Histogram binning
+│   │   ├── group.ts        # Data grouping
+│   │   └── filter.ts       # Data filtering
+│   ├── regression/         # Statistical models
+│   ├── hooks/              # usePlot, setPlotDefaults
+│   ├── types/              # TypeScript type definitions
+│   ├── helpers/            # Utility functions (scales, resolve, etc.)
+│   └── constants.ts        # Global constants
+└── tests/                  # Test suites
+    ├── *.test.ts           # Unit tests (also *.test.svelte.ts)
+    └── *.test.svelte       # Fixture components for the tests
+src/                        # Documentation site
+├── routes/
+│   ├── examples/           # Interactive examples
+│   ├── features/           # Feature documentation
+│   ├── marks/              # Mark documentation
+│   ├── transforms/         # Transform documentation
+│   └── getting-started/    # Getting started guide
+└── snapshots/              # Visual regression baselines
 ```
 
 ## Core Concepts
@@ -86,10 +92,10 @@ SveltePlot follows a layered approach where visualizations are built by combinin
 
 ```svelte
 <Plot>
-    <Dot {data} x="date" y="value" />
-    <Line data={trend} x="date" y="predicted" />
-    <AxisX />
-    <AxisY />
+  <Dot {data} x="date" y="value" />
+  <Line data={trend} x="date" y="predicted" />
+  <AxisX />
+  <AxisY />
 </Plot>
 ```
 
@@ -116,24 +122,24 @@ All marks follow consistent patterns:
 
 ```svelte
 <script lang="ts">
-    import type { ComponentProps } from 'svelte';
-    import type { Data, Channel } from '../types/index.js';
+  import type { ComponentProps } from 'svelte';
+  import type { Data, Channel } from '../types/index.js';
 
-    interface Props {
-        data: Data;
-        x: Channel;
-        y: Channel;
-        // Additional mark-specific props
-    }
+  interface Props {
+    data: Data;
+    x: Channel;
+    y: Channel;
+    // Additional mark-specific props
+  }
 
-    let { data, x, y, ...props }: Props = $props();
+  let { data, x, y, ...props }: Props = $props();
 
-    // Reactive computations
-    const processedData = $derived(
-        data.map((d) => ({
-            /* transformation logic */
-        }))
-    );
+  // Reactive computations
+  const processedData = $derived(
+    data.map((d) => ({
+      /* transformation logic */
+    }))
+  );
 </script>
 ```
 
@@ -141,7 +147,7 @@ All marks follow consistent patterns:
 
 - Use generic types for flexible data handling
 - Define strict interfaces for component props
-- Export types from `src/lib/types/index.ts`
+- Export types from `packages/svelteplot/src/types/index.ts`
 - Follow Observable Plot and D3 naming conventions for familiar APIs
 
 ### Data Processing
@@ -153,12 +159,12 @@ import { scaleLinear, scaleOrdinal } from 'd3-scale';
 
 // Prefer functional programming patterns
 const processData = (data: DataRow[]) =>
-    data
-        .filter((d) => d.value != null)
-        .map((d) => ({
-            ...d,
-            computed: transform(d.value)
-        }));
+  data
+    .filter((d) => d.value != null)
+    .map((d) => ({
+      ...d,
+      computed: transform(d.value)
+    }));
 ```
 
 ### Testing Patterns
@@ -169,19 +175,19 @@ import { render } from '@testing-library/svelte';
 import Component from './Component.svelte';
 
 test('renders correctly with data', () => {
-    const { container } = render(Component, {
-        props: { data: mockData }
-    });
-    expect(
-        container.querySelector('svg')
-    ).toBeInTheDocument();
+  const { container } = render(Component, {
+    props: { data: mockData }
+  });
+  expect(
+    container.querySelector('svg')
+  ).toBeInTheDocument();
 });
 
 // Unit tests for utilities
 import { transform } from './utility.js';
 
 test('transforms data correctly', () => {
-    expect(transform(input)).toEqual(expectedOutput);
+  expect(transform(input)).toEqual(expectedOutput);
 });
 ```
 
@@ -195,25 +201,25 @@ pnpm run lint                  # Check code quality
 pnpm run test                  # Run test suite
 pnpm run check                 # Type checking
 pnpm run dev                   # Start development server
-pnpm run build                 # Build library
+pnpm run build                 # Build documentation site
 ```
 
 ### Adding New Marks
 
-1. Create component in `src/lib/marks/`
+1. Create component in `packages/svelteplot/src/marks/`
 2. Implement consistent prop interface
-3. Add to `src/lib/marks/index.ts` exports
+3. Add to `packages/svelteplot/src/marks/index.ts` exports
 4. Create comprehensive tests
 5. Add examples in documentation
 6. Update type definitions if needed
 
 ### Adding New Transforms
 
-1. Create function in `src/lib/transforms/`
+1. Create function in `packages/svelteplot/src/transforms/`
 2. Follow functional programming patterns
 3. Include comprehensive JSDoc comments
 4. Add unit tests with edge cases
-5. Export from `src/lib/transforms/index.ts`
+5. Export from `packages/svelteplot/src/transforms/index.ts`
 6. Document usage patterns
 
 ### Common Issues and Solutions
@@ -252,14 +258,14 @@ pnpm run build                 # Build library
 ```typescript
 // Mock data generators
 const generateTimeSeriesData = (count: number) =>
-    Array.from({ length: count }, (_, i) => ({
-        date: new Date(2023, 0, i + 1),
-        value: Math.random() * 100
-    }));
+  Array.from({ length: count }, (_, i) => ({
+    date: new Date(2023, 0, i + 1),
+    value: Math.random() * 100
+  }));
 
 // Common test helpers
 const renderPlot = (marks: any[]) =>
-    render(Plot, { props: { children: marks } });
+  render(Plot, { props: { children: marks } });
 ```
 
 ### Coverage Expectations

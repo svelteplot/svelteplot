@@ -250,4 +250,23 @@ describe('Hull mark', () => {
         const paths = container.querySelectorAll('g.hull path');
         expect(paths.length).toBe(1);
     });
+
+    it('passes the original datum to svgFilter accessors', () => {
+        const { container } = render(HullTest, {
+            props: {
+                hullArgs: {
+                    data: grouped,
+                    x: 'x',
+                    y: 'y',
+                    z: 'species',
+                    svgFilter: (d: any) => `url(#blur-${d.species})`
+                }
+            }
+        });
+
+        const filters = Array.from(container.querySelectorAll('g.hull path')).map((p) =>
+            p.getAttribute('filter')
+        );
+        expect(filters).toEqual(['url(#blur-A)', 'url(#blur-B)']);
+    });
 });

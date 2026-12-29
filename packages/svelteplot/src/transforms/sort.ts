@@ -1,5 +1,6 @@
 import isDataRecord from '../helpers/isDataRecord.js';
 import { resolveChannel } from '../helpers/resolve.js';
+import { withSource } from '../helpers/sourceData.js';
 import { shuffler } from 'd3-array';
 import { randomLcg } from 'd3-random';
 
@@ -28,43 +29,47 @@ export function sort<T, C extends TransformLike<T> = TransformLike<T>>(
         // if sort is a function that does not take exactly one argument, we treat it
         // as comparator function, as you would pass to array.sort
         const isComparator = typeof channels.sort === 'function' && channels.sort.length !== 1;
+        const compare = sort as (a: T, b: T) => number;
+        const direction =
+            options.reverse || (isDataRecord(sort) && sort?.order === 'descending') ? -1 : 1;
         // sort data
-        return {
-            data: isComparator
-                ? data.toSorted(channels.sort as (a: T, b: T) => number)
-                : data
-                      .map((datum) => ({
-                          datum,
-                          [SORT_KEY]: resolveChannel(
-                              'sort',
-                              datum as any,
-                              { ...channels, sort } as any
-                          ) as number | Date | string
-                      }))
-                      .map((entry) => ({
-                          ...entry,
-                          [SORT_KEY]:
-                              typeof entry[SORT_KEY] === 'number' &&
-                              !Number.isFinite(entry[SORT_KEY])
-                                  ? Number.POSITIVE_INFINITY
-                                  : entry[SORT_KEY]
-                      }))
-                      .toSorted(
-                          (a, b) =>
-                              (typeof a[SORT_KEY] === 'string' && typeof b[SORT_KEY] === 'string'
-                                  ? a[SORT_KEY].localeCompare(b[SORT_KEY])
-                                  : a[SORT_KEY] > b[SORT_KEY]
-                                    ? 1
-                                    : a[SORT_KEY] < b[SORT_KEY]
-                                      ? -1
-                                      : 0) *
-                              (options.reverse ||
-                              (isDataRecord(sort) && sort?.order === 'descending')
+        const sorted = isComparator
+            ? data
+                  .map((datum, index) => ({ datum, index }))
+                  .toSorted((a, b) => compare(a.datum, b.datum))
+            : data
+                  .map((datum, index) => ({
+                      datum,
+                      index,
+                      [SORT_KEY]: resolveChannel(
+                          'sort',
+                          datum as any,
+                          { ...channels, sort } as any
+                      ) as number | Date | string
+                  }))
+                  .map((entry) => ({
+                      ...entry,
+                      [SORT_KEY]:
+                          typeof entry[SORT_KEY] === 'number' && !Number.isFinite(entry[SORT_KEY])
+                              ? Number.POSITIVE_INFINITY
+                              : entry[SORT_KEY]
+                  }))
+                  .toSorted(
+                      (a, b) =>
+                          (typeof a[SORT_KEY] === 'string' && typeof b[SORT_KEY] === 'string'
+                              ? a[SORT_KEY].localeCompare(b[SORT_KEY])
+                              : a[SORT_KEY] > b[SORT_KEY]
+                                ? 1
+                                : a[SORT_KEY] < b[SORT_KEY]
                                   ? -1
-                                  : 1)
-                      )
-                      .map((entry) => entry.datum),
-
+                                  : 0) * direction
+                  );
+        return {
+            data: withSource(
+                sorted.map((entry) => entry.datum),
+                data,
+                sorted.map((entry) => entry.index)
+            ),
             ...channels,
             [IS_SORTED]: sort,
             // set the sort channel to null to disable the implicit alphabetical

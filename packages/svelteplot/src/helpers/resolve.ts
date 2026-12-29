@@ -1,4 +1,4 @@
-import { CHANNEL_SCALE, INDEX } from '../constants.js';
+import { CHANNEL_SCALE, INDEX, SOURCE_INDEX } from '../constants.js';
 import isDataRecord from './isDataRecord.js';
 import isRawValue from './isRawValue.js';
 import type { MarkStyleProps, PlotState, ScaledDataRecord } from '../types/index.js';
@@ -103,7 +103,13 @@ function resolve(
             // datum[RAW_VALUE] exists if an array of raw values was used as dataset and got
             // "recordized" by the recordize transform. We want to hide this wrapping to the user
             // so we're passing the original value to accessor functions instead of our wrapped record
-            return accessor(d[RAW_VALUE] != null ? d[RAW_VALUE] : datum, d[INDEX]);
+            return accessor(
+                d[RAW_VALUE] != null ? d[RAW_VALUE] : datum,
+                // the plot's facet accessors expect the row's index in the facet data
+                (channel === 'fx' || channel === 'fy') && d[SOURCE_INDEX] != null
+                    ? d[SOURCE_INDEX]
+                    : d[INDEX]
+            );
         // use accessor string
         if (
             (typeof accessor === 'string' || typeof accessor === 'symbol') &&
