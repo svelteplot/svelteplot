@@ -4,3 +4,7 @@ onlyBuiltDependencies:
 
 packages:
     - 'packages/*'
+
+# @sveltejs/enhanced-img 0.10 asks for sharp ^0.34, which has open security advisories
+overrides:
+    sharp: '^0.35.4'
