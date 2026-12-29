@@ -196,7 +196,15 @@
                 {#if text}
                     <text
                         bind:this={tickTexts[t]}
-                        class={[textClass, { 'is-left': anchor === 'left' }]}
+                        class={[
+                            textClass,
+                            {
+                                // don't override an explicit text anchor
+                                'is-left':
+                                    anchor === 'left' &&
+                                    resolveProp(options.textAnchor, tick, 'end') === 'end'
+                            }
+                        ]}
                         style={textStyle}
                         x={(tickSize + tickPadding) * (anchor === 'left' ? -1 : 1)}
                         dominant-baseline={LINE_ANCHOR[lineAnchor]}
