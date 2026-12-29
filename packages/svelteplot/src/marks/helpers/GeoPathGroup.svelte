@@ -23,6 +23,7 @@
         opacity,
         strokeMiterlimit,
         clipPath,
+        svgFilter,
         className,
         ariaLabel,
         canvas = false,
@@ -49,6 +50,8 @@
         opacity?: number;
         strokeMiterlimit?: number;
         clipPath?: string;
+        /** SVG filter applied to each path (not supported on canvas). */
+        svgFilter?: string;
         className?: string;
         ariaLabel?: string;
         /** Render using a canvas element instead of SVG paths. */
@@ -115,6 +118,7 @@
             {#if geom?.coordinates?.length}
                 <path
                     d={path(geom)}
+                    filter={svgFilter}
                     style={buildStyle(d, (d.datum[RAW_VALUE as any] as number) ?? 0)} />
             {/if}
         {/each}

@@ -202,7 +202,7 @@ context.restore();
 
 ### Shared geometry helpers
 
-If the SVG mark and canvas helper need the same geometry logic, extract it to a shared file in `src/lib/helpers/` (see `vectorShapes.ts`). Don't duplicate shape definitions across files.
+If the SVG mark and canvas helper need the same geometry logic, extract it to a shared file in `packages/svelteplot/src/helpers/` (see `vectorShapes.ts`). Don't duplicate shape definitions across files.
 
 ## What canvas can't do
 

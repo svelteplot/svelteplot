@@ -98,7 +98,9 @@
                 d={path}
                 class={styleClass}
                 {style}
-                filter={resolveProp(args.svgFilter, datum, undefined) as string | undefined} />
+                filter={resolveProp(args.svgFilter, datum.datum, undefined) as
+                    | string
+                    | undefined} />
         {/each}
     </g>
 {/if}

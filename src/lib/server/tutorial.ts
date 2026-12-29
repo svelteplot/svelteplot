@@ -58,6 +58,19 @@ function parse_front_matter(md: string): { meta: Record<string, string>; body: s
     return { meta, body: match[2] };
 }
 
+/** Datasets are shared by the whole part, so drop the ones that a lesson doesn't import */
+function only_used_data(files: Record<string, string>, solution: Record<string, string>) {
+    const code = [...Object.entries(files), ...Object.entries(solution)]
+        .filter(([path]) => !path.endsWith('.csv'))
+        .map(([, content]) => content)
+        .join('\n');
+    return Object.fromEntries(
+        Object.entries(files).filter(
+            ([path]) => !path.endsWith('.csv') || code.includes(path.split('/').pop()!)
+        )
+    );
+}
+
 let hl_promise: ReturnType<typeof getSingletonHighlighter> | null = null;
 
 function get_highlighter() {
@@ -247,8 +260,11 @@ export async function load_exercise(slug: string): Promise<Exercise | null> {
               })()
             : only_lib(app_a_raw);
 
-    const a = { ...only_lib(shared), ...only_lib(chapter_shared), ...app_a_layer };
     const b = only_lib(app_b_raw);
+    const a = only_used_data(
+        { ...only_lib(shared), ...only_lib(chapter_shared), ...app_a_layer },
+        b
+    );
 
     const prev = index > 0 ? exercise_list[index - 1] : null;
     const next = index < exercise_list.length - 1 ? exercise_list[index + 1] : null;

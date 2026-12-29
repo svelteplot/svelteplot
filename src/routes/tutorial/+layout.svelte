@@ -21,16 +21,27 @@
 </div>
 
 <style>
-    :global(body) {
+    /* limited to pages with the tutorial, because these styles stay loaded after leaving it */
+    :global(body:has(.tutorial-shell)) {
         margin: 0 !important;
     }
-    :global(header) {
+    :global(body:has(.tutorial-shell) header) {
         position: static !important;
         height: 50px !important;
     }
-    :global(body main) {
+    :global(body:has(.tutorial-shell) main) {
         --header-height: 50px !important;
         padding-top: 0 !important;
+    }
+    /* there is no sidebar menu here, so small screens need the logo as a way back */
+    @media (max-width: 950px) {
+        :global(body:has(.tutorial-shell) header .header-inner) {
+            padding-top: 0;
+        }
+        :global(body:has(.tutorial-shell) header .left),
+        :global(body:has(.tutorial-shell) header .left .logo-container) {
+            display: flex;
+        }
     }
     .tutorial-shell {
         /* sk-* CSS tokens used by the REPL components — mapped to svelteplot.dev colors */

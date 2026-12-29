@@ -8,7 +8,8 @@
     import Viewer from '@sveltejs/repl/viewer';
     import { Workspace, type File, type Item } from '@sveltejs/repl/workspace';
     import type { PageProps } from './$types.js';
-    import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+    import { MediaQuery, SvelteMap, SvelteSet } from 'svelte/reactivity';
+    import { SVELTE_VERSION, SVELTEPLOT_VERSION } from '../versions.js';
 
     let { data }: PageProps = $props();
 
@@ -34,6 +35,7 @@
         return Array.from(groups.values());
     });
 
+    let prose = $state<HTMLElement>();
     let nav_open = $state(false);
     let open_groups = new SvelteSet([data.exercise.group]);
     let open_chapters = new SvelteSet([data.exercise.chapter]);
@@ -86,7 +88,8 @@
         return true;
     }
 
-    let svelte_version = $state('latest');
+    let mobile_view = $state<'result' | 'code'>('result');
+    const narrow = new MediaQuery('(max-width: 800px)', false);
     let solved = $state(false);
     let dark_mode = $state(false);
     $effect(() => {
@@ -99,31 +102,36 @@
 
     const bundler = browser
         ? new Bundler({
-              svelte_version,
-              onversion: (v) => (svelte_version = v),
+              svelte_version: SVELTE_VERSION,
               onstatus: () => {}
           })
         : null;
 
+    function bundle(items: Item[]) {
+        bundler?.bundle(
+            items
+                .filter((f): f is File => f.type === 'file' && f.name.startsWith('/src/lib/'))
+                .map((f) => ({
+                    ...f,
+                    name: f.name.slice(9),
+                    contents: f.contents.replace(
+                        /(from\s+)(['"])svelteplot\2/g,
+                        `$1$2svelteplot@${SVELTEPLOT_VERSION}$2`
+                    )
+                })),
+            { runes: true, svelte_version: SVELTE_VERSION }
+        );
+    }
+
     const workspace = new Workspace(make_items(data.exercise.a), {
         initial: '/' + data.exercise.focus,
-        svelte_version,
+        svelte_version: SVELTE_VERSION,
         onupdate(file) {
-            bundler?.bundle(
-                workspace.files
-                    .filter((f): f is File => f.type === 'file' && f.name.startsWith('/src/lib/'))
-                    .map((f) => ({ ...f, name: f.name.slice(9) })),
-                { runes: true, svelte_version }
-            );
+            bundle(workspace.files);
             solved = is_solved(workspace.files, data.exercise.b);
         },
         onreset(items) {
-            bundler?.bundle(
-                items
-                    .filter((f): f is File => f.type === 'file' && f.name.startsWith('/src/lib/'))
-                    .map((f) => ({ ...f, name: f.name.slice(9) })),
-                { runes: true, svelte_version }
-            );
+            bundle(items);
             solved = false;
         }
     });
@@ -136,6 +144,7 @@
         );
         solved = false;
         nav_open = false;
+        prose?.scrollTo(0, 0);
         open_groups.clear();
         open_groups.add(data.exercise.group);
         open_chapters.clear();
@@ -157,7 +166,12 @@
 </svelte:head>
 
 <div class="tutorial">
-    <SplitPane id="tutorial" type="columns" pos="35%" min="260px" max="-400px">
+    <SplitPane
+        id="tutorial"
+        type={narrow.current ? 'rows' : 'columns'}
+        pos={narrow.current ? '50%' : '35%'}
+        min={narrow.current ? '120px' : '260px'}
+        max={narrow.current ? '-160px' : '-400px'}>
         {#snippet a()}
             <div class="prose-pane">
                 <div class="prose-nav">
@@ -246,7 +260,9 @@
                         </div>
                     {/if}
                 </div>
-                <div class="prose-inner">
+                <div class="prose-inner" bind:this={prose}>
+                    <p class="chapter-label">{data.exercise.chapter}</p>
+                    <h1>{data.exercise.title}</h1>
                     <!-- eslint-disable-next-line svelte/no-at-html-tags -->
                     {@html data.exercise.html}
                 </div>
@@ -280,40 +296,60 @@
         {/snippet}
 
         {#snippet b()}
-            <SplitPane id="editor-output" type="columns" pos="50%" min="200px" max="-200px">
-                {#snippet a()}
-                    <div class="editor-pane">
-                        {#if workspace.files.filter((f) => f.type === 'file' && !f.basename.startsWith('+')).length > 1}
-                            <div class="file-tabs">
-                                {#each workspace.files as file (file.name)}
-                                    {#if file.type === 'file' && !file.basename.startsWith('+')}
-                                        <button
-                                            class="tab"
-                                            class:active={workspace.current?.name === file.name}
-                                            onclick={() => workspace.select(file.name)}>
-                                            {file.basename}
-                                        </button>
-                                    {/if}
-                                {/each}
-                            </div>
-                        {/if}
-                        <Editor {workspace} />
-                    </div>
-                {/snippet}
+            <div class="workspace-pane">
+                <div class="view-switch">
+                    <button
+                        class="tab"
+                        class:active={mobile_view === 'result'}
+                        aria-pressed={mobile_view === 'result'}
+                        onclick={() => (mobile_view = 'result')}>Result</button>
+                    <button
+                        class="tab"
+                        class:active={mobile_view === 'code'}
+                        aria-pressed={mobile_view === 'code'}
+                        onclick={() => (mobile_view = 'code')}>Code</button>
+                </div>
+                <SplitPane
+                    id="editor-output"
+                    type="columns"
+                    disabled={narrow.current}
+                    pos={!narrow.current ? '50%' : mobile_view === 'code' ? '100%' : '0%'}
+                    min={narrow.current ? '0%' : '200px'}
+                    max={narrow.current ? '100%' : '-200px'}>
+                    {#snippet a()}
+                        <div class="editor-pane">
+                            {#if workspace.files.filter((f) => f.type === 'file' && !f.basename.startsWith('+')).length > 1}
+                                <div class="file-tabs">
+                                    {#each workspace.files as file (file.name)}
+                                        {#if file.type === 'file' && !file.basename.startsWith('+')}
+                                            <button
+                                                class="tab"
+                                                class:active={workspace.current?.name === file.name}
+                                                onclick={() => workspace.select(file.name)}>
+                                                {file.basename}
+                                            </button>
+                                        {/if}
+                                    {/each}
+                                </div>
+                            {/if}
+                            <Editor {workspace} />
+                        </div>
+                    {/snippet}
 
-                {#snippet b()}
-                    <div class="output-pane">
-                        {#if browser && bundler}
-                            <Viewer
-                                relaxed
-                                {bundler}
-                                status={null}
-                                error={null}
-                                theme={dark_mode ? 'dark' : 'light'} />
-                        {/if}
-                    </div>
-                {/snippet}
-            </SplitPane>
+                    {#snippet b()}
+                        <div class="output-pane">
+                            {#if browser && bundler}
+                                <Viewer
+                                    relaxed
+                                    {bundler}
+                                    status={null}
+                                    error={null}
+                                    theme={dark_mode ? 'dark' : 'light'} />
+                            {/if}
+                        </div>
+                    {/snippet}
+                </SplitPane>
+            </div>
         {/snippet}
     </SplitPane>
 </div>
@@ -485,9 +521,15 @@
         margin: 0 0 0.4rem;
     }
 
-    .prose-inner h2 {
+    .prose-inner h1 {
         margin: 0 0 1rem;
-        font-size: 1.2rem;
+        font-size: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .prose-inner :global(h2) {
+        margin: 1.75rem 0 0.75rem;
+        font-size: 1.15rem;
     }
 
     .prose-inner :global(a) {
@@ -512,6 +554,8 @@
         background: var(--sk-bg-3);
         padding: 0.1em 0.35em;
         border-radius: 3px;
+        word-break: normal;
+        overflow-wrap: break-word;
     }
 
     .prose-inner :global(pre code) {
@@ -607,6 +651,34 @@
     }
     .solve-btn:hover {
         opacity: 0.85;
+    }
+
+    .workspace-pane {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .workspace-pane > :global(svelte-split-pane) {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .view-switch {
+        display: none;
+        flex-shrink: 0;
+        height: 2.25rem;
+        border-bottom: 1px solid var(--sk-border);
+        background: var(--sk-bg-2);
+    }
+
+    @media (max-width: 800px) {
+        .view-switch {
+            display: flex;
+        }
+        .view-switch .tab {
+            flex: 1;
+        }
     }
 
     .editor-pane {
