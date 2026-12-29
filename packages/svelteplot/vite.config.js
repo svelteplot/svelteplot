@@ -25,6 +25,7 @@ export default defineConfig({
             'tests/**/*.{test,spec}.{js,ts,svelte.ts}',
             'src/**/*.{test,spec}.{js,ts,svelte.ts}'
         ],
+        exclude: ['tests/**/*.browser.test.svelte.ts'],
         environment: 'jsdom',
         setupFiles: ['./tests/setup.ts']
     }

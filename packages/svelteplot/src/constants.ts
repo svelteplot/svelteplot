@@ -135,6 +135,9 @@ export const CSS_URL = /^url\(#/; // just check for prefix
 
 export const INDEX = Symbol('index');
 
+/** a row's index in the plot's facet data, which survives sorting */
+export const SOURCE_INDEX = Symbol('sourceIndex');
+
 export const PI = Math.PI;
 export const TAU = PI * 2;
 
