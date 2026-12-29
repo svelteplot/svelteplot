@@ -1,5 +1,6 @@
 import isDataRecord from '../helpers/isDataRecord.js';
 import { resolveChannel } from '../helpers/resolve.js';
+import { withSource } from '../helpers/sourceData.js';
 import { shuffler } from 'd3-array';
 import { randomLcg } from 'd3-random';
 
@@ -30,40 +31,44 @@ export function sort<T, C extends TransformLike<T> = TransformLike<T>>(
         const isComparator = typeof channels.sort === 'function' && channels.sort.length !== 1;
         // sort data
         return {
-            data: isComparator
-                ? data.toSorted(channels.sort as (a: T, b: T) => number)
-                : data
-                      .map((datum) => ({
-                          datum,
-                          [SORT_KEY]: resolveChannel(
-                              'sort',
-                              datum as any,
-                              { ...channels, sort } as any
-                          ) as number | Date | string
-                      }))
-                      .map((entry) => ({
-                          ...entry,
-                          [SORT_KEY]:
-                              typeof entry[SORT_KEY] === 'number' &&
-                              !Number.isFinite(entry[SORT_KEY])
-                                  ? Number.POSITIVE_INFINITY
-                                  : entry[SORT_KEY]
-                      }))
-                      .toSorted(
-                          (a, b) =>
-                              (typeof a[SORT_KEY] === 'string' && typeof b[SORT_KEY] === 'string'
-                                  ? a[SORT_KEY].localeCompare(b[SORT_KEY])
-                                  : a[SORT_KEY] > b[SORT_KEY]
-                                    ? 1
-                                    : a[SORT_KEY] < b[SORT_KEY]
+            data: withSource(
+                isComparator
+                    ? data.toSorted(channels.sort as (a: T, b: T) => number)
+                    : data
+                          .map((datum) => ({
+                              datum,
+                              [SORT_KEY]: resolveChannel(
+                                  'sort',
+                                  datum as any,
+                                  { ...channels, sort } as any
+                              ) as number | Date | string
+                          }))
+                          .map((entry) => ({
+                              ...entry,
+                              [SORT_KEY]:
+                                  typeof entry[SORT_KEY] === 'number' &&
+                                  !Number.isFinite(entry[SORT_KEY])
+                                      ? Number.POSITIVE_INFINITY
+                                      : entry[SORT_KEY]
+                          }))
+                          .toSorted(
+                              (a, b) =>
+                                  (typeof a[SORT_KEY] === 'string' &&
+                                  typeof b[SORT_KEY] === 'string'
+                                      ? a[SORT_KEY].localeCompare(b[SORT_KEY])
+                                      : a[SORT_KEY] > b[SORT_KEY]
+                                        ? 1
+                                        : a[SORT_KEY] < b[SORT_KEY]
+                                          ? -1
+                                          : 0) *
+                                  (options.reverse ||
+                                  (isDataRecord(sort) && sort?.order === 'descending')
                                       ? -1
-                                      : 0) *
-                              (options.reverse ||
-                              (isDataRecord(sort) && sort?.order === 'descending')
-                                  ? -1
-                                  : 1)
-                      )
-                      .map((entry) => entry.datum),
+                                      : 1)
+                          )
+                          .map((entry) => entry.datum),
+                data
+            ),
 
             ...channels,
             [IS_SORTED]: sort,

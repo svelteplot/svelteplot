@@ -45,6 +45,7 @@
     } from './types/index.js';
     import { isEqual } from 'es-toolkit';
     import { getUsedScales, projectXY, projectX, projectY } from './helpers/scales.js';
+    import { getSource } from './helpers/sourceData.js';
     import { testFilter, isValid } from './helpers/index.js';
     import { resolveChannel, resolveProp } from './helpers/resolve.js';
     import { RENAME } from './transforms/rename.js';
@@ -100,8 +101,9 @@
 
     const globalFacetChannels = $derived(
         facet &&
-        facet.data &&
-        ((facetMode === 'auto' && facet.data === data) || facetMode === 'include')
+            facet.data &&
+            ((facetMode === 'auto' && getSource(facet.data) === getSource(data)) ||
+                facetMode === 'include')
             ? { fx: facet.x, fy: facet.y }
             : {}
     );
@@ -159,7 +161,10 @@
                     ScaleName
                 ][]) {
                     // check if the mark has defined an accessor for this channel
-                    if ((optionsWithFacet as any)?.[channel] !== undefined && out[channel] === undefined) {
+                    if (
+                        (optionsWithFacet as any)?.[channel] !== undefined &&
+                        out[channel] === undefined
+                    ) {
                         // resolve value
                         out[channel] = resolveChannel(channel, row, optionsWithFacet as any);
                         if ((optionsWithFacet as any)[channel] === INDEX) {

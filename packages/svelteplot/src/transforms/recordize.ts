@@ -1,6 +1,7 @@
 import isDataRecord from '../helpers/isDataRecord.js';
 import type { TransformArgsRow, TransformArgsRecord, DataRecord, DataRow } from '../types/index.js';
 import { INDEX } from '../constants';
+import { withSource } from '../helpers/sourceData.js';
 
 export const X = Symbol('x');
 export const Y = Symbol('y');
@@ -8,7 +9,10 @@ export const Y = Symbol('y');
 export const RAW_VALUE = Symbol('originalValue');
 
 export function indexData<T extends object>(data: T[]): (T & { [INDEX]: number })[] {
-    return data.map((d, i) => ({ ...d, [INDEX]: i }) as T & { [INDEX]: number });
+    return withSource(
+        data.map((d, i) => ({ ...d, [INDEX]: i }) as T & { [INDEX]: number }),
+        data
+    );
 }
 
 /**
