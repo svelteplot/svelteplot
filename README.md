@@ -13,6 +13,40 @@ _A Svelte-native visualization framework based on the layered grammar of graphic
 
 SveltePlot is a [Svelte](https://svelte.dev/)-native visualization framework based on the [layered grammar of graphics](https://vita.had.co.nz/papers/layered-grammar.html) principle. It's API is heavily inspired by [Observable Plot](https://github.com/observablehq/plot). Created by Gregor Aisch.
 
+## Usage
+
+Install SveltePlot in a Svelte 5 project:
+
+```bash
+npm install svelteplot
+```
+
+```svelte
+<script>
+    import { Plot, Line } from 'svelteplot';
+
+    const data = [
+        { year: 2022, visitors: 310 },
+        { year: 2023, visitors: 420 },
+        { year: 2024, visitors: 390 }
+    ];
+</script>
+
+<Plot grid>
+    <Line {data} x={(d) => new Date(d.year, 0, 1)} y="visitors" />
+</Plot>
+```
+
+Read the [documentation](https://svelteplot.dev/getting-started) to learn more.
+
+### Coding agents
+
+The npm package contains a guide to choosing and building charts, the documentation as Markdown, and complete examples. They match the installed version. To point coding agents to them, add this to the `AGENTS.md` or `CLAUDE.md` of your project:
+
+```md
+Before you create or change a chart, read `node_modules/svelteplot/guide.md`. It links to the documentation and examples of the installed version.
+```
+
 ## Development
 
 Clone the repo and install dependencies:
