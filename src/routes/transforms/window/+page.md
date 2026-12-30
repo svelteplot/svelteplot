@@ -1,5 +1,6 @@
 ---
 title: Window transform
+description: The window transform computes moving averages and other rolling statistics.
 ---
 
 ```svelte live

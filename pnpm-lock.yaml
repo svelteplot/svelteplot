@@ -487,6 +487,9 @@ importers:
       '@vitest/browser-playwright':
         specifier: 4.1.12
         version: 4.1.12(playwright@1.66.1)(vite@7.3.8(@types/node@25.6.0)(jiti@2.6.1)(sass@1.99.0)(terser@5.51.4)(tsx@4.16.5)(yaml@2.8.3))(vitest@4.1.12)
+      d3-dsv:
+        specifier: ^3.0.1
+        version: 3.0.1
       jsdom:
         specifier: ^27.4.0
         version: 27.4.0(postcss@8.5.35)

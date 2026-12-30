@@ -1,5 +1,6 @@
 ---
 title: Map transform
+description: The map transform applies a function or a named method such as cumsum or rank to the values of a channel.
 ---
 
 [API Reference](/api/transforms)

@@ -1,5 +1,6 @@
 ---
 title: Projections
+description: Projections turn longitude and latitude into positions for maps.
 ---
 
 ```svelte live

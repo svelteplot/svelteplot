@@ -40,7 +40,7 @@
          */
         y?: ChannelAccessor<Datum>;
         /** stacking options for combining multiple series */
-        stack?: StackOptions;
+        stack?: Partial<StackOptions>;
     }
 
     const DEFAULTS = {
