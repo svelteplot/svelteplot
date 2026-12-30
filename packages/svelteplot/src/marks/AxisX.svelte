@@ -17,6 +17,7 @@
     } from '../types/index.js';
     import type * as CSS from 'csstype';
     import autoTimeFormat from '../helpers/autoTimeFormat.js';
+    import { numericTickFormat } from '../helpers/formats.js';
     import { autoTicks } from '../helpers/autoTicks.js';
     import { isTemporalScale } from '../helpers/typeChecks.js';
     import { resolveScaledStyles } from '../helpers/resolve.js';
@@ -177,13 +178,12 @@
                   typeof tickFmt === 'object'
                   ? (d: number) => Intl.NumberFormat(plot.options.locale, tickFmt).format(d)
                   : // auto
-                    (d: RawValue) =>
-                        Intl.NumberFormat(plot.options.locale, {
-                            // use compact notation if range covers multiple magnitudes
-                            ...(useCompactNotation ? { notation: 'compact' } : {}),
-                            ...getPlotDefaults().numberFormat,
-                            style: plot.options.x.percent ? 'percent' : 'decimal'
-                        }).format(d as number)
+                    numericTickFormat(ticks, plot.options.locale, {
+                        // use compact notation if range covers multiple magnitudes
+                        ...(useCompactNotation ? { notation: 'compact' } : {}),
+                        ...getPlotDefaults().numberFormat,
+                        style: plot.options.x.percent ? 'percent' : 'decimal'
+                    })
     );
 
     const optionsLabel = $derived(plot.options?.x?.label);
