@@ -30,7 +30,7 @@
     import FacetGrid from './FacetGrid.svelte';
 
     import mergeDeep from '../helpers/mergeDeep.js';
-    import { warnLogScales } from '../helpers/devWarnings.js';
+    import { warnLogScales, warnMixedTypes } from '../helpers/devWarnings.js';
     import { computeScales, normalizeScaleFn, projectXY } from '../helpers/scales.js';
     import { CHANNEL_SCALE, SCALES } from '../constants.js';
     import { getPlotDefaults, setPlotDefaults } from 'svelteplot/hooks/plotDefaults.js';
@@ -296,7 +296,10 @@
     $effect(() => {
         const newState = computePlotState();
         plotState.update(newState);
-        if (DEV) warnLogScales(plotContext, newState.scales);
+        if (DEV) {
+            warnLogScales(plotContext, newState.scales);
+            warnMixedTypes(plotContext, newState.scales, marks, plotOptions);
+        }
     });
 
     function computePlotState() {

@@ -165,7 +165,7 @@ export function computeScales(
     return { x, y, r, color, opacity, length, symbol, fx, fy, projection } as unknown as PlotScales;
 }
 
-function channelAccessorForScale(
+export function channelAccessorForScale(
     channel: ScaledChannelName,
     mark: Mark<GenericMarkOptions>,
     scaleName: ScaleName,

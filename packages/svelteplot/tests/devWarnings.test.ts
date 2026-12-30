@@ -22,8 +22,15 @@ afterEach(() => {
 });
 
 /** renders a chart and returns the warnings of svelteplot */
-function warnings(mark: 'dot' | 'line' | 'bar', markArgs: object, plotArgs: object = {}) {
-    const { container } = render(DevWarningsTest, { props: { mark, markArgs, plotArgs } as any });
+function warnings(
+    mark: 'dot' | 'line' | 'bar',
+    markArgs: object,
+    plotArgs: object = {},
+    ruleArgs?: object
+) {
+    const { container } = render(DevWarningsTest, {
+        props: { mark, markArgs, plotArgs, ruleArgs } as any
+    });
     const messages = warn.mock.calls
         .map((args: unknown[]) => String(args[0]))
         .filter((m: string) => m.startsWith('[svelteplot]'));
@@ -160,6 +167,102 @@ describe('logarithmic scales', () => {
         const { messages } = warnings('bar', { data, x: 'region', y: 'sales' }, { y });
         expect(messages).toHaveLength(1);
         expect(messages[0]).toContain('Bars and areas start at zero');
+    });
+});
+
+describe('mixed types', () => {
+    const day = (year: number) => new Date(Date.UTC(year, 0, 1));
+    const rows = [2014, 2015, 2016, 2017].map((year, i) => ({
+        year,
+        date: day(year),
+        iso: `${year}-01-01`,
+        value: i * 5,
+        text: String(i * 5),
+        mixed: i === 2 ? 'n/a' : i
+    }));
+    const dates = { data: rows, x: 'date', y: 'value' };
+
+    it.each([
+        ['a year', { x: 2016 }, 'the number 2016', 'new Date("2016-01-01")'],
+        ['a year in data', { data: [2016] }, 'the number 2016', 'new Date("2016-01-01")'],
+        ['a date string', { x: '2016-01-01' }, 'the text "2016-01-01"', 'new Date("2016-01-01")'],
+        ['a timestamp', { x: +day(2016) }, 'the number 1451606400000', 'new Date(1451606400000)']
+    ])('warns about %s in a plot with dates', (_, ruleArgs, value, suggestion) => {
+        const { messages } = warnings('line', dates, {}, ruleArgs);
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain(`uses dates (line mark), but the ruleX mark has ${value}`);
+        expect(messages[0]).toContain(suggestion);
+    });
+
+    it('warns about domains of another type', () => {
+        const { messages } = warnings('line', dates, { x: { domain: [2014, 2017] } });
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain('the x domain has the number 2014');
+    });
+
+    it('warns about numbers in a bar chart with dates', () => {
+        const { messages } = warnings('bar', dates, {}, { x: 2016 });
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain('uses dates (barY mark)');
+    });
+
+    it('warns about text on time scales', () => {
+        const { messages } = warnings('line', { ...dates, x: 'iso' }, { x: { type: 'time' } });
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain('new Date("2014-01-01")');
+    });
+
+    it('warns about numbers stored as text', () => {
+        const { messages } = warnings('dot', { data: rows, x: 'year', y: 'text' });
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain('numbers stored as text on the y scale');
+    });
+
+    it('warns about text between numbers', () => {
+        const { messages } = warnings('dot', { data: rows, x: 'year', y: 'mixed' });
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain('the text "n/a"');
+    });
+
+    it('warns if a category is used as number and as text', () => {
+        const { messages } = warnings(
+            'bar',
+            { data: rows, x: 'year', y: 'value' },
+            {},
+            { x: '2016' }
+        );
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain(
+            'the number 2016 (barY mark) and the text "2016" (ruleX mark)'
+        );
+    });
+
+    it('warns only once about a misspelled column', () => {
+        const { messages } = warnings('dot', { ...dates, x: 'dtae' }, {}, { x: day(2016) });
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain('Did you mean "date"?');
+    });
+
+    it.each([
+        ['matching dates', dates, {}, { x: day(2016) }],
+        ['matching numbers', { ...dates, x: 'year' }, {}, { x: 2016 }],
+        ['numbers in quotes', { ...dates, x: 'year' }, {}, { x: '2016' }],
+        [
+            'projections',
+            { data: rows, x: 'text', y: 'mixed' },
+            { projection: 'equirectangular' },
+            undefined
+        ],
+        ['date strings as categories', { ...dates, x: 'iso' }, {}, { x: '2016-01-01' }],
+        [
+            'timestamps on time scales',
+            { ...dates, x: (d: any) => +d.date },
+            { x: { type: 'time' } },
+            undefined
+        ],
+        ['missing values', { ...dates, y: (d: any) => (d.value ? d.value : null) }, {}, undefined]
+    ])('does not warn about %s', (_, markArgs, plotArgs, ruleArgs) => {
+        expect(warnings('line', markArgs, plotArgs, ruleArgs).messages).toEqual([]);
     });
 });
 

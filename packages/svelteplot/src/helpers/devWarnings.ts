@@ -1,8 +1,17 @@
 import { CHANNEL_SCALE, STACKED_CHANNELS } from '../constants.js';
 import isDataRecord from './isDataRecord.js';
-import { looksLikeANumber } from './scales.js';
-import { isColorOrNull, isSymbolOrNull } from './typeChecks.js';
-import type { PlotScales, ScaledChannelName, ScaleName } from '../types/index.js';
+import { resolveProp } from './resolve.js';
+import { channelAccessorForScale, isOrdinalScale, looksLikeANumber } from './scales.js';
+import { isColorOrNull, isDate, isSymbolOrNull, isTemporalScale } from './typeChecks.js';
+import type {
+    GenericMarkOptions,
+    Mark,
+    PlotScales,
+    RawValue,
+    ResolvedPlotOptions,
+    ScaledChannelName,
+    ScaleName
+} from '../types/index.js';
 
 const shown = new WeakMap<object, Set<string>>();
 
@@ -82,6 +91,124 @@ export function warnLogScales(plot: object, scales: PlotScales) {
             );
         }
     }
+}
+
+const CONTINUOUS = new Set(['linear', 'log', 'symlog', 'sqrt', 'pow', 'time', 'utc']);
+
+// enough to notice a wrong type without slowing down plots with a lot of data
+const MAX_ROWS = 1000;
+
+type Kind = 'date' | 'number' | 'text';
+type Example = { value: RawValue; source: string };
+
+/**
+ * Warns if the values on a position scale have different types, for instance
+ * <RuleX x={2016} /> in a plot with dates, or if numbers are stored as text.
+ */
+export function warnMixedTypes(
+    plot: object,
+    scales: PlotScales,
+    marks: Mark<GenericMarkOptions>[],
+    plotOptions: ResolvedPlotOptions
+) {
+    // projections don't use the x and y scales
+    if (scales.projection) return;
+    for (const name of ['x', 'y'] as const) {
+        const { type } = scales[name];
+        const isOrdinal = isOrdinalScale(type);
+        if (!isOrdinal && !CONTINUOUS.has(type)) continue;
+
+        // the first value of each type, and the first type of each ordinal value
+        const examples = new Map<Kind, Example>();
+        const ordinals = new Map<string, Example>();
+        let duplicate: [Example, Example] | null = null;
+
+        const add = (value: RawValue, source: string) => {
+            const kind = getKind(value);
+            if (!kind) return;
+            const example = { value, source };
+            if (!examples.has(kind)) examples.set(kind, example);
+            if (isOrdinal && kind !== 'date') {
+                const other = ordinals.get(String(value));
+                if (!other) ordinals.set(String(value), example);
+                else if (typeof other.value !== typeof value) duplicate ??= [other, example];
+            }
+        };
+
+        const scaleOptions = plotOptions[name] as any;
+        for (const mark of marks) {
+            // axes and grids get their values from the scale
+            if (/^(?:axis|grid)/.test(mark.type)) continue;
+            for (const channel of mark.channels) {
+                const accessor = channelAccessorForScale(
+                    channel,
+                    mark,
+                    name,
+                    plotOptions,
+                    scaleOptions
+                );
+                if (accessor === null) continue;
+                const hasColumns = getColumns(mark.data.slice(0, 1)).length > 0;
+                for (const datum of mark.data.slice(0, MAX_ROWS)) {
+                    const value = resolveProp(accessor as any, datum) as RawValue;
+                    // missing columns have their own warning
+                    if (hasColumns && typeof value === 'string' && value === accessor) continue;
+                    // y="0" is a common way to write y={0}, and works on continuous scales
+                    const isNumericProp =
+                        !isOrdinal && value === accessor && looksLikeANumber(value as string);
+                    add(isNumericProp ? Number(value) : value, `${mark.type} mark`);
+                }
+            }
+        }
+        for (const value of scaleOptions?.domain ?? []) add(value, `${name} domain`);
+
+        const { date, number, text } = Object.fromEntries(examples) as Partial<
+            Record<Kind, Example>
+        >;
+        const wrong = date || isTemporalScale(type) ? (text ?? (date && number)) : null;
+        if (wrong) {
+            const suggestion = suggestDate(wrong.value);
+            warnOnce(
+                plot,
+                `The ${name} scale uses dates${date ? ` (${date.source})` : ''}, but the ${wrong.source} has ${describe(wrong.value)}. ` +
+                    `Use the same type everywhere${suggestion ? `, for example ${suggestion}` : ''}.`
+            );
+        } else if (duplicate) {
+            const [a, b] = duplicate as [Example, Example];
+            warnOnce(
+                plot,
+                `The ${name} scale treats ${describe(a.value)} (${a.source}) and ${describe(b.value)} (${b.source}) as different values. ` +
+                    `Use the same type everywhere.`
+            );
+        } else if (text && !isOrdinal) {
+            warnOnce(
+                plot,
+                looksLikeANumber(text.value as string)
+                    ? `The ${text.source} has numbers stored as text on the ${name} scale, for example ${JSON.stringify(text.value)}. ` +
+                          `They can end up in the wrong place. Convert them to numbers first.`
+                    : `The ${name} scale is ${type}, but the ${text.source} has ${describe(text.value)}. ` +
+                          `Convert the values to numbers, or use type: 'point' to show them as categories.`
+            );
+        }
+    }
+}
+
+function getKind(value: RawValue): Kind | null {
+    if (isDate(value)) return 'date';
+    if (typeof value === 'number') return Number.isFinite(value) ? 'number' : null;
+    return typeof value === 'string' && value !== '' ? 'text' : null;
+}
+
+function describe(value: RawValue) {
+    return typeof value === 'number' ? `the number ${value}` : `the text ${JSON.stringify(value)}`;
+}
+
+/** Code for the date that a number or text probably stands for. */
+function suggestDate(value: RawValue): string | null {
+    const isYear = /^[12]\d{3}$/.test(String(value));
+    if (isYear) return `new Date("${value as number}-01-01")`;
+    if (Number.isNaN(new Date(value as string).getTime())) return null;
+    return `new Date(${JSON.stringify(value)})`;
 }
 
 function getColumns(data: unknown[]): string[] {
