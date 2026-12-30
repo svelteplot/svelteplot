@@ -279,10 +279,10 @@ You can use the **offset** option to create a streamgraph:
 <script>
   import { Plot, AreaY } from 'svelteplot';
   import { Select } from '$shared/ui';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { getContext } from 'svelte';
   const useCanvas = getContext('useCanvas');
-  const { riaa } = $derived($page.data.data);
+  const { riaa } = $derived(page.data.data);
   let offset = $state('wiggle');
   let order = $state('inside-out');
 </script>

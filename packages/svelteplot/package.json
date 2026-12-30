@@ -52,10 +52,13 @@
     "files": [
         "dist",
         "!dist/**/*.test.*",
-        "!dist/**/*.spec.*"
+        "!dist/**/*.spec.*",
+        "docs",
+        "examples",
+        "guide.md"
     ],
     "scripts": {
-        "prepack": "npx svelte-package --input src && node scripts/fix-js-imports.js dist && node scripts/copy-root-files.js",
+        "prepack": "npx svelte-package --input src && node scripts/fix-js-imports.js dist && node scripts/copy-root-files.js && node scripts/build-docs.js",
         "check": "svelte-check --tsconfig tsconfig.check.json --threshold error",
         "test": "vitest run",
         "test:browser": "vitest run --config vitest.browser.config.js",
@@ -104,6 +107,7 @@
         "@testing-library/user-event": "^14.6.1",
         "@vitest/browser-playwright": "4.1.4",
         "vitest-browser-svelte": "^2.1.1",
+        "d3-dsv": "^3.0.1",
         "jsdom": "^27.4.0",
         "playwright": "^1.52.0",
         "resize-observer-polyfill": "^1.5.1",
