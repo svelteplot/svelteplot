@@ -22,7 +22,7 @@ import { sum, groups as d3Groups, min, range } from 'd3-array';
 import { groupFacetsAndZ } from 'svelteplot/helpers/group';
 import { filter } from './filter.js';
 import { sort } from './sort.js';
-import { INDEX, ORIGINAL_NAME_KEYS } from 'svelteplot/constants.js';
+import { INDEX, ORIGINAL_NAME_KEYS, STACKED_CHANNELS } from 'svelteplot/constants.js';
 import { indexData, RAW_VALUE } from './recordize.js';
 
 const S = {
@@ -217,7 +217,10 @@ function stackXY<T>(
             ...channels,
             [byDim]: undefined,
             ...(typeof channels[byDim] === 'string' && !channels[ORIGINAL_NAME_KEYS[byDim] as any]
-                ? { [ORIGINAL_NAME_KEYS[byDim]]: channels[byDim] }
+                ? {
+                      [ORIGINAL_NAME_KEYS[byDim]]: channels[byDim],
+                      [STACKED_CHANNELS]: { [byDim]: channels[byDim] }
+                  }
                 : {}),
             [byLow]: S[byLow],
             [byHigh]: S[byHigh]

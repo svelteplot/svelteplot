@@ -242,6 +242,8 @@ SveltePlot will automatically detect a scale type, but you can also set it expli
 <Plot x={{ domain: [1, 1000], type: 'log', grid: true }} />
 ```
 
+Logarithmic scales can't show zero, or positive and negative values together. Values that don't fit are left out of the chart, and SveltePlot logs a warning during development. Use a bi-symmetrical log scale if you need to show them.
+
 ### Bi-symmetrical log scales
 
 For input domains ranging multiple magnitudes above and below zero, the bi-symmetrical log scale may be useful. It can be controlled using the `constant` option.

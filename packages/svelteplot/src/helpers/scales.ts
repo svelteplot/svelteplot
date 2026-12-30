@@ -447,6 +447,19 @@ export function createScale(
                 scaleOptions.zero ? [0, ...valueArray] : (valueArray as any)
             ) as any as RawValue[]);
 
+    let hasInvalidLogValues = false;
+    if ((type === 'log' || type === 'diverging-log') && !scaleOptions.domain) {
+        // log(0) is infinite and a domain can't cross zero, so like Observable Plot
+        // we only use the values which have the same sign as the first non-zero value
+        const values = valueArr.filter((d) => !Number.isNaN(Number(d)));
+        const sign = Math.sign(Number(values.find((d) => Number(d) !== 0) ?? 1));
+        const validValues = values.filter((d) => Math.sign(Number(d)) === sign);
+        hasInvalidLogValues = validValues.length < values.length;
+        if (hasInvalidLogValues || scaleOptions.zero) {
+            domain = validValues.length ? (extent(validValues as any) as any) : [1, 10];
+        }
+    }
+
     if (scaleOptions.interval) {
         if (isOrdinal) {
             domain = domainFromInterval(domain, scaleOptions.interval, name);
@@ -486,6 +499,7 @@ export function createScale(
         skip,
         manualActiveMarks,
         uniqueScaleProps,
+        hasInvalidLogValues,
         autoTitle: isTemporalScale(type)
             ? null
             : propNames.size === 1

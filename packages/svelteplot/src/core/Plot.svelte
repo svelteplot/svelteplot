@@ -8,6 +8,7 @@
     this component.
 -->
 <script lang="ts">
+    import { DEV } from 'esm-env';
     import { setContext } from 'svelte';
     import { SvelteMap } from 'svelte/reactivity';
     import { writable } from 'svelte/store';
@@ -29,6 +30,7 @@
     import FacetGrid from './FacetGrid.svelte';
 
     import mergeDeep from '../helpers/mergeDeep.js';
+    import { warnLogScales } from '../helpers/devWarnings.js';
     import { computeScales, normalizeScaleFn, projectXY } from '../helpers/scales.js';
     import { CHANNEL_SCALE, SCALES } from '../constants.js';
     import { getPlotDefaults, setPlotDefaults } from 'svelteplot/hooks/plotDefaults.js';
@@ -292,7 +294,9 @@
     let plotState = setPlot(computePlotState());
 
     $effect(() => {
-        plotState.update(computePlotState());
+        const newState = computePlotState();
+        plotState.update(newState);
+        if (DEV) warnLogScales(plotContext, newState.scales);
     });
 
     function computePlotState() {
@@ -354,7 +358,7 @@
         } as any;
     }
 
-    setContext('svelteplot', {
+    const plotContext = {
         /**
          * used by the Mark component to register new marks to the plot
          */
@@ -393,7 +397,8 @@
         updatePlotState() {
             plotState.update(computePlotState());
         }
-    });
+    };
+    setContext('svelteplot', plotContext);
 
     // TODO: perhaps we don't need this anymore
     export function getWidth() {

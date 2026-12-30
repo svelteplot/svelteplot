@@ -326,6 +326,10 @@ export type PlotScale = {
      */
     autoTitle?: string;
     /**
+     * true if values were left out of the domain of a logarithmic scale
+     */
+    hasInvalidLogValues?: boolean;
+    /**
      * The number of marks that are using this scale.
      */
     manualActiveMarks: number;
