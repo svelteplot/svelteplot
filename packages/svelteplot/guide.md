@@ -47,34 +47,64 @@ A `<Plot>` contains **marks** such as `Line`, `Dot` or `BarY`. Marks have **chan
 
 ## 2. Choose the chart by the question
 
-Write down in one sentence what readers should learn from the chart. Then choose the form that shows it most directly.
+Write down in one sentence what readers should learn from the chart. If the data doesn't support the sentence, change the sentence. Then choose the form that shows it most directly.
 
-| Question                                   | Start with                               | Notes                                                                                 |
-| ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| How did it change over time?               | `Line`                                   | `BarY` works for a few periods with separate totals.                                  |
-| Which is bigger?                           | `BarX`, sorted by value                  | Horizontal bars leave room for long names.                                            |
-| How do two moments or groups differ?       | `Dot` and `Link`, or a slope with `Line` | Often clearer than pairs of bars.                                                     |
-| How are the values distributed?            | `RectY` with `binX`, or `Density`        | For several groups use `BoxX`, `TickX`, or `Dot` with `dodgeY`.                       |
-| Are two variables related?                 | `Dot`                                    | Add `RegressionY` only if the trend is part of the message.                           |
-| What are the parts of a whole?             | Stacked `BarX`, `WaffleY`                | Only the first part of a stack has a common baseline. Compare parts with simple bars. |
-| How does a pattern vary by two categories? | `Cell`                                   | Print the values into the cells if there are only a few.                              |
-| Where is it?                               | `Geo` with a `projection`                | Color areas by rates, not by totals. If location doesn't matter, use bars.            |
+Think about what readers need for comparison: earlier years, other places, an average or a target. A number on its own rarely says much.
+
+| Question                                   | Start with                               | Notes                                                                                                       |
+| ------------------------------------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| How did it change over time?               | `Line`                                   | Good for many dates, uneven intervals, and values that rise and fall continuously, such as a population.    |
+| How much was it in each period?            | `BarY`                                   | Good for a few regular periods with amounts that start at zero each time, such as sales.                    |
+| What changed between two dates?            | `Dot` and `Link`, or a slope with `Line` | Leave out the dates in between if they don't matter.                                                        |
+| Which is bigger?                           | `BarX`, sorted by value                  | Horizontal bars leave room for long names and fit on narrow screens.                                        |
+| How are the values distributed?            | `RectY` with `binX`, or `Density`        | For several groups use `BoxX`, `TickX`, or `Dot` with `dodgeY`.                                             |
+| Are two variables related?                 | `Dot`                                    | Add `RegressionY` only if the trend is part of the message. If dots hide each other, use `Rect` with `bin`. |
+| What are the parts of one total?           | `BarX`, sorted by value                  | Small differences are easier to see than in a stack. `WaffleY` is more illustrative, but less precise.      |
+| How do totals and their parts differ?      | Stacked `BarY` or `BarX`                 | Use `AreaY` for more than about ten dates. See below.                                                       |
+| Did one part overtake another?             | `Line`                                   | Show only the parts that matter.                                                                            |
+| How does a pattern vary by two categories? | `Cell`                                   | Print the values into the cells if there are only a few.                                                    |
+| Where is it?                               | `Geo` with a `projection`                | Color areas by rates, not by totals. If location doesn't matter, use bars.                                  |
 
 A chart isn't always the answer. One or two numbers are easier to read in a sentence, and exact values are easier to look up in a table.
 
+### Stacked bars and areas
+
+Only the part at the baseline can be compared precisely, so stacks work best for the totals and one important part. To compare several parts, use small multiples or lines.
+
+- Put the most important part at the baseline and highlight it. Parts are stacked in the order in which they first appear in the data.
+- Include all parts of the total, but not the total itself. Merge tiny parts into "Other".
+- If only the shares matter, use `stack={{ offset: 'normalize' }}` on the mark and `y={{ percent: true }}` on the plot, because the values then run from 0 to 1. The second most important part can then go to the top, where it has a baseline too.
+- Bars have the same distance even if the dates don't. Use `AreaY` or `Line` for uneven intervals.
+- With more than about ten bars or long names, use `BarX` instead of `BarY`.
+- Areas start at zero, which makes small changes hard to see. Use `Line` for those.
+
 ## 3. Make it easy to read
 
-- **Say what the chart shows.** Use `title` for the finding or topic, `subtitle` for the measure, unit and period, and `caption` for the source. Only claim what the data supports, and never invent a source.
-- **Label directly.** With up to about five lines, put the names next to the lines instead of in a legend. See the first recipe.
-- **Use color for meaning.** Highlight what the title talks about and draw the rest in gray. Don't give every bar its own color. More than six or seven colors can't be told apart, so highlight, group or facet instead.
-- **Keep colors consistent.** Give a category the same color in every chart: `color={{ scheme: { North: '#4269d0', South: '#efb118' } }}`. Don't rely on red against green alone.
-- **Match the color scale to the data.** Use a sequential scheme for amounts, and a diverging one only if there is a meaningful middle such as zero.
-- **Start bars and areas at zero.** Lines and dots don't need to, unless the distance to zero matters.
+### Text
+
+- **Say what the chart shows.** Use `title` for the finding or topic, `subtitle` for the measure, unit and period, and `caption` for the source. Only claim what the data supports. Never invent a source; ask for it if you don't know it.
+- **Mention what readers can't see**, for example that only selected countries are shown, or that the last year is incomplete.
+- **Label directly.** With up to about five lines, put the names next to the lines in the same color instead of in a legend. See the first recipe. If there are more lines, label at least the important ones.
+- **Annotate** the event or value that explains the pattern, with `Text`, `RuleX`, `RuleY` or `Arrow`. Mark where projections begin, for example with a shaded `RectX` or a dashed line.
+- **Don't hide the message in a tooltip.** Touch screens and screenshots don't show it, and readers can't compare values that appear one at a time. Use tooltips for additional details.
+
+### Color
+
+- **Check if you need color at all.** If the position already tells the categories apart, as in a simple bar chart, one color is enough.
+- **Highlight what the title talks about** with a dark or saturated color. Draw the rest in gray or in a paler version of the same color. If everything is emphasized, nothing is.
+- **Don't use gray for something that is as important as the colored parts.** Readers take gray as "less important". And don't give the less important parts a new hue, because it looks like another category.
+- **Use fewer colors.** More than six or seven are hard to tell apart. Merge small categories, give related categories the same color and separate them with thin outlines, or use small multiples.
+- **Match the color scale to the data.** Use different hues for categories without an order, a sequential scheme from light to dark for amounts, and a diverging one only if there is a meaningful middle such as zero.
+- **Make colors differ in lightness, too**, so that the chart also works for colorblind readers. Don't rely on red against green.
+- **Keep colors consistent.** Give a category the same color in every chart: `color={{ scheme: { North: '#4269d0', South: '#efb118' } }}`.
+
+### Axes and layout
+
+- **Start bars and areas at zero.** Lines and dots don't need to. But if the values come close to zero, include it, and if shares come close to 100%, include that.
 - **Sort by value**, unless the categories have a natural order such as age groups or months.
-- **Annotate** the event or value that explains the pattern, with `Text`, `RuleX`, `RuleY` or `Arrow`.
-- **Remove what doesn't help.** If every bar has a value label, the axis and grid can go.
-- **Split crowded charts** into small multiples with `fx` or `fy`.
-- **Don't hide the message in a tooltip.** Touch screens and screenshots don't show it. Use tooltips for additional details.
+- **Remove what doesn't help.** If every bar has a value label, the axis and grid can go. Lines need a `marker` only if there are few dates or uneven intervals.
+- **Be careful with smooth curves.** They suggest values that aren't in the data. If the measure really changes continuously, use `curve="monotone-x"`, which doesn't overshoot.
+- **Split crowded charts** into small multiples with `fx` or `fy`. They show the pattern within each category well, but make it harder to compare values between categories.
 - **Think of narrow screens.** Test the chart at a width of about 350 pixels.
 - **Support dark mode** by using `currentColor` for text and `var(--svelteplot-bg)` for outlines around labels.
 
@@ -171,6 +201,45 @@ The numbers in these recipes are made up.
 ```
 
 Categories are sorted alphabetically by default. `sort` on the mark sorts them by value, and `y={{ sort: false }}` on the plot keeps the order of the data.
+
+### Stacked columns with a highlighted part
+
+```svelte
+<script>
+  import { Plot, BarY, RuleY, Text } from 'svelteplot';
+
+  // the most important part comes first, so it is at the baseline
+  const shares = {
+    Wind: [12, 16, 21, 27, 34],
+    Solar: [8, 10, 13, 15, 18],
+    Other: [80, 74, 66, 58, 48]
+  };
+  const data = Object.entries(shares).flatMap(([source, row]) =>
+    row.map((share, i) => ({ source, share, year: 2020 + i }))
+  );
+</script>
+
+<Plot
+  title="Wind now provides a third of the electricity"
+  subtitle="Share of electricity by source, in percent"
+  height={300}
+  x={{ label: false }}
+  y={{ axis: false }}
+  color={{
+    legend: true,
+    scheme: { Wind: '#1d6fa5', Solar: '#9cc4dd', Other: '#ddd' }
+  }}>
+  <BarY {data} x="year" y="share" fill="source" />
+  <Text
+    data={data.filter((d) => d.source === 'Wind')}
+    x="year"
+    y="share"
+    text={(d) => `${d.share}%`}
+    fill="white"
+    dy={12} />
+  <RuleY y={0} />
+</Plot>
+```
 
 ### Histogram
 
@@ -287,3 +356,12 @@ All panels share the same scales, so they can be compared. Marks without `fx` ar
 3. Look at a screenshot, also at a narrow width. Are labels cut off or overlapping? Are the axis ranges plausible? Is anything missing?
 4. Compare a few drawn values with the data.
 5. Read the title again. Does the chart show it at first glance?
+
+## Further reading
+
+Many of the recommendations in this guide are explained with examples in the Datawrapper blog:
+
+- [How to create better charts](https://www.datawrapper.de/blog/better-charts)
+- [Choosing a chart type](https://www.datawrapper.de/blog/chart-types-guide)
+- [Line charts](https://www.datawrapper.de/blog/line-charts), [area charts](https://www.datawrapper.de/blog/area-charts) and [stacked column charts](https://www.datawrapper.de/blog/stacked-column-charts)
+- [Emphasizing with color](https://www.datawrapper.de/blog/emphasize-with-color-in-data-visualizations), [using fewer colors](https://www.datawrapper.de/blog/10-ways-to-use-fewer-colors-in-your-data-visualizations) and [choosing a color scale](https://www.datawrapper.de/blog/which-color-scale-to-use-in-data-vis)

@@ -75,7 +75,7 @@ export type WaffleOptions<T> = {
      * whether to round values to avoid partial cells; defaults to false
      */
     round?: boolean;
-    stack?: StackOptions;
+    stack?: Partial<StackOptions>;
     borderRadius?: ConstantAccessor<BorderRadius, T>;
     symbol?: Snippet<
         [

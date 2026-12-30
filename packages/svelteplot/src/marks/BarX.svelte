@@ -10,7 +10,7 @@
         x1?: ChannelAccessor<Datum>;
         x2?: ChannelAccessor<Datum>;
         y?: ChannelAccessor<Datum>;
-        stack?: StackOptions;
+        stack?: Partial<StackOptions>;
         /**
          * Renders using Canvas instead of SVG.
          */
