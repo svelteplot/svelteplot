@@ -25,6 +25,7 @@
         defaults?: Partial<Record<ScaledChannelName, RawValue>>;
     }
 
+    import { DEV } from 'esm-env';
     import { getContext, untrack, type Snippet } from 'svelte';
     import { CHANNEL_SCALE, INDEX, SOURCE_INDEX } from './constants.js';
     import type {
@@ -48,6 +49,7 @@
     import { getSource, getSourceIndex } from './helpers/sourceData.js';
     import { testFilter, isValid } from './helpers/index.js';
     import { resolveChannel, resolveProp } from './helpers/resolve.js';
+    import { warnMissingColumns } from './helpers/devWarnings.js';
     import { RENAME } from './transforms/rename.js';
     import { dodgeX, dodgeY } from './transforms/dodge.js';
 
@@ -64,8 +66,8 @@
 
     const channelsWithFacets: ScaledChannelName[] = $derived([...channels, 'fx', 'fy']);
 
-    const { addMark, removeMark, getTopLevelFacet, getPlotState } =
-        getContext<PlotContext>('svelteplot');
+    const plotContext = getContext<PlotContext>('svelteplot');
+    const { addMark, removeMark, getTopLevelFacet, getPlotState } = plotContext;
 
     const plot = $derived(getPlotState());
     const facet = $derived(getTopLevelFacet());
@@ -189,6 +191,12 @@
                 return [out];
             })
     );
+
+    if (DEV) {
+        $effect(() => {
+            warnMissingColumns(plotContext, type, channelsWithFacets, optionsWithFacet, data);
+        });
+    }
 
     let prevResolvedData: ResolvedDataRecord[] = [];
 
@@ -322,6 +330,15 @@
                                 scale === 'fx' ||
                                 scale === 'fy' ||
                                 isValid(value));
+
+                        // logarithmic scales have no position for zero
+                        if (
+                            usedScales[channel] &&
+                            (scale === 'x' || scale === 'y') &&
+                            plot.scales[scale].type === 'log'
+                        ) {
+                            out.valid = out.valid && isValid(scaled);
+                        }
 
                         // apply dx/dy transform
                         (out as any)[channel] =

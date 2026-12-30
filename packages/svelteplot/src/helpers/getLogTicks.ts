@@ -20,7 +20,7 @@ export function getLogTicks(domain: [number, number], count = 6) {
         // not enough ticks, let's fallback to linear ticks
         const ticksList = ticksArray(domain[0], domain[1], count - 2);
         if (reversed) ticksList.reverse();
-        return ticksList;
+        return inverted ? ticksList.map((t) => t * -1) : ticksList;
     }
     count -= 2;
     const ticksList = candidates

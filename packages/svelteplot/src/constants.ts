@@ -138,6 +138,9 @@ export const INDEX = Symbol('index');
 /** a row's index in the plot's facet data, which survives sorting */
 export const SOURCE_INDEX = Symbol('sourceIndex');
 
+/** columns of the channels that a stack transform has replaced, for warnings */
+export const STACKED_CHANNELS = Symbol('stackedChannels');
+
 export const PI = Math.PI;
 export const TAU = PI * 2;
 
