@@ -17,7 +17,7 @@ import { sort } from './sort';
 /**
  * Maps one or more positional channels using specified mapping methods.
  */
-export function map<T>(args: TransformArg<T>, options: MapOptions) {
+export function map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<T> {
     const { data, ...channels } = sort(args);
     const newChannels: Channels<T> = {};
     const newData: DataRecord[] = [];
@@ -39,13 +39,13 @@ export function map<T>(args: TransformArg<T>, options: MapOptions) {
         }
     });
 
-    return { data: newData, ...channels, ...newChannels };
+    return { data: newData, ...channels, ...newChannels } as unknown as TransformArg<T>;
 }
 
 /**
  * Maps the x channel values using the specified mapping method.
  */
-export function mapX<T>(args: TransformArg<T>, mapper: MapMethod) {
+export function mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<T> {
     let { x, x1, x2 } = args;
     if (x === undefined && x1 === undefined && x2 === undefined) args = { ...args, x: identity };
     const outputs: MapOptions = {};
@@ -58,7 +58,7 @@ export function mapX<T>(args: TransformArg<T>, mapper: MapMethod) {
 /**
  * Maps the y channel values using the specified mapping method.
  */
-export function mapY<T>(args: TransformArg<T>, mapper: MapMethod) {
+export function mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<T> {
     let { y, y1, y2 } = args;
     if (y === undefined && y1 === undefined && y2 === undefined) args = { ...args, y: identity };
     const outputs: MapOptions = {};

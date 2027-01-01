@@ -8,6 +8,7 @@
     },
     "include": [
         "tests/ruleY.contract.ts",
+        "tests/transforms.contract.ts",
         "tests/check-ambient.d.ts",
         "src/**/*.ts",
         "src/**/*.svelte",

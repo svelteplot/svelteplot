@@ -15,20 +15,24 @@ type ShiftXOptions = {
 /**
  * shifts the x channel values by a fixed amount or time interval
  */
-export function shiftX(
-    { data, ...channels }: TransformArg<DataRecord>,
+export function shiftX<T extends object = DataRecord>(
+    { data, ...channels }: TransformArg<T>,
     shiftBy: string | number | RequireAtLeastOne<ShiftXOptions>
-): TransformArg<DataRecord> {
+): TransformArg<T> {
     if (typeof shiftBy === 'number' || typeof shiftBy === 'string') {
         shiftBy = { x: shiftBy };
     }
     if (shiftBy) {
-        return shiftChannels('x', shiftBy as Record<string, string | number>, {
-            data,
-            ...channels
-        });
+        return shiftChannels(
+            'x',
+            shiftBy as Record<string, string | number>,
+            {
+                data,
+                ...channels
+            } as any
+        ) as unknown as TransformArg<T>;
     }
-    return { data, ...channels };
+    return { data, ...channels } as TransformArg<T>;
 }
 
 /** per-channel shift amounts for y channels; values can be numbers or time interval strings (e.g. "1 month") */
@@ -39,19 +43,23 @@ type ShiftYOptions = {
 /**
  * shifts the y channel values by a fixed amount or time interval
  */
-export function shiftY(
-    { data, ...channels }: TransformArg<DataRecord>,
+export function shiftY<T extends object = DataRecord>(
+    { data, ...channels }: TransformArg<T>,
     shiftBy: string | number | RequireAtLeastOne<ShiftYOptions>
-): TransformArg<DataRecord> {
+): TransformArg<T> {
     if (typeof shiftBy === 'number' || typeof shiftBy === 'string') {
         shiftBy = { y: shiftBy };
     }
     if (shiftBy)
-        return shiftChannels('y', shiftBy as Record<string, string | number>, {
-            data,
-            ...channels
-        });
-    return { data, ...channels };
+        return shiftChannels(
+            'y',
+            shiftBy as Record<string, string | number>,
+            {
+                data,
+                ...channels
+            } as any
+        ) as unknown as TransformArg<T>;
+    return { data, ...channels } as TransformArg<T>;
 }
 
 function shiftChannels(

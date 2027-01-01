@@ -1,4 +1,4 @@
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface TrailMarkProps extends Omit<
         BaseMarkProps<Datum>,
         'stroke' | 'strokeWidth' | 'strokeDasharray'
@@ -17,8 +17,6 @@
         curve?: CurveName | CurveFactory;
         /** tension parameter for the curve interpolation */
         tension?: number;
-        /** sort order for data points before rendering */
-        sort?: ConstantAccessor<RawValue, Datum> | { channel: 'stroke' | 'fill' };
         /** accessor that returns false for data points that should create gaps in the trail */
         defined?: ConstantAccessor<boolean, Datum>;
         /** if true, renders using Canvas instead of SVG */
@@ -35,7 +33,6 @@
         ChannelAccessor,
         BaseMarkProps,
         ConstantAccessor,
-        RawValue,
         ScaledDataRecord,
         CurveName
     } from 'svelteplot/types/index.js';
@@ -89,7 +86,7 @@
         const groups = [group];
         let lastGroupValue;
         for (const d of data) {
-            const groupValue = resolveProp(groupByKey, d.datum);
+            const groupValue = resolveProp(groupByKey, d.datum as Datum);
             if (groupValue === lastGroupValue || group.length === 0) {
                 group.push(d);
                 lastGroupValue = groupValue;
@@ -136,7 +133,7 @@
                             (d) =>
                                 d.valid &&
                                 (d.r ?? 0) >= 0 &&
-                                (resolveProp(options.defined, d.datum, true) ?? true)
+                                (resolveProp(options.defined, d.datum as Datum, true) ?? true)
                         )}
                         {@const pathString =
                             trailPath(samples, defined, d3Path(), {
@@ -162,7 +159,7 @@
                             class={styleClass}
                             filter={resolveProp(
                                 args.svgFilter,
-                                trailData[0].datum,
+                                trailData[0].datum as Datum,
                                 undefined
                             ) as string | undefined}
                             {@attach addEventHandlers({

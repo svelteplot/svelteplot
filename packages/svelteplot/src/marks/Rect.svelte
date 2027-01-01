@@ -2,7 +2,7 @@
     @component
     For arbitrary rectangles, requires quantitative x and y scales 
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface RectMarkProps
         extends BaseMarkProps<Datum>, LinkableMarkProps<Datum>, BaseRectMarkProps<Datum> {
         /** the input data array; each element becomes one rectangle */

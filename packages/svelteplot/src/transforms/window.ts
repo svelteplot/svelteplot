@@ -23,15 +23,21 @@ export type WindowOptions = {
 /**
  * applies a sliding window reducer to the x channel
  */
-export function windowX(args: TransformArg<DataRecord>, options: WindowOptions) {
-    return windowDim('x', args, options);
+export function windowX<T extends object = DataRecord>(
+    args: TransformArg<T>,
+    options: WindowOptions
+): TransformArg<T> {
+    return windowDim('x', args as any, options) as unknown as TransformArg<T>;
 }
 
 /**
  * applies a sliding window reducer to the y channel
  */
-export function windowY(args: TransformArg<DataRecord>, options: WindowOptions) {
-    return windowDim('y', args, options);
+export function windowY<T extends object = DataRecord>(
+    args: TransformArg<T>,
+    options: WindowOptions
+): TransformArg<T> {
+    return windowDim('y', args as any, options) as unknown as TransformArg<T>;
 }
 
 function windowDim(

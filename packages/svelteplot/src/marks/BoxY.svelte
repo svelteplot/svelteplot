@@ -1,7 +1,7 @@
 <!-- @component
     Creates a vertical box plot for visualizing data distribution with quartiles and outliers
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface BoxYMarkProps extends Pick<
         BaseMarkProps<Datum>,
         'class' | 'fill' | 'stroke' | 'fx' | 'fy'

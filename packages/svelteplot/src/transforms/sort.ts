@@ -1,3 +1,9 @@
+import type {
+    BaseMarkProps,
+    ChannelAccessor,
+    ScaledChannelName,
+    TransformArg
+} from '../types/index.js';
 import isDataRecord from '../helpers/isDataRecord.js';
 import { resolveChannel } from '../helpers/resolve.js';
 import { withSource } from '../helpers/sourceData.js';
@@ -9,9 +15,22 @@ export const IS_SORTED = Symbol('isSorted');
 type TransformLike<T = Record<string | symbol, any>> = { data: T[] } & Record<string | symbol, any>;
 
 /**
+ * input with literal channel names. TransformArg also allows arbitrary channel names, which
+ * would keep TypeScript from inferring the parameter types of `sort` functions.
+ */
+type SortArg<T> = BaseMarkProps<T> & { data: T[] } & Partial<
+        Record<ScaledChannelName | 'z', ChannelAccessor<T>>
+    >;
+
+/**
  * sorts the data according to the sort channel option; supports channel
  * accessors, comparator functions, and `{channel, order}` objects
  */
+export function sort<T>(args: SortArg<T>, options?: { reverse?: boolean }): TransformArg<T>;
+export function sort<T, C extends TransformLike<T> = TransformLike<T>>(
+    args: C,
+    options?: { reverse?: boolean }
+): C;
 export function sort<T, C extends TransformLike<T> = TransformLike<T>>(
     { data, ...channels }: C,
     options: { reverse?: boolean } = {}
@@ -87,10 +106,10 @@ export function sort<T, C extends TransformLike<T> = TransformLike<T>>(
 /**
  * shuffles the data row order
  */
-export function shuffle(
-    { data, ...channels }: TransformLike,
+export function shuffle<T>(
+    { data, ...channels }: TransformArg<T>,
     options: { seed?: number } = {}
-): TransformLike {
+): TransformArg<T> {
     const random = randomLcg(options.seed);
     const shuffle = shuffler(random);
     return {
@@ -100,13 +119,13 @@ export function shuffle(
         // alphabetical ordering of ordinal domains
         sort: null,
         [IS_SORTED]: true
-    };
+    } as unknown as TransformArg<T>;
 }
 
 /**
  * reverses the data row order
  */
-export function reverse({ data, ...channels }: TransformLike): TransformLike {
+export function reverse<T>({ data, ...channels }: TransformArg<T>): TransformArg<T> {
     return {
         data: data.toReversed(),
         ...channels,
@@ -114,5 +133,5 @@ export function reverse({ data, ...channels }: TransformLike): TransformLike {
         // alphabetical ordering of ordinal domains
         sort: null,
         [IS_SORTED]: true
-    };
+    } as unknown as TransformArg<T>;
 }

@@ -20,8 +20,6 @@
         curve?: CurveName | CurveFactory;
         /** the tension parameter for cardinal or Catmull-Rom curve interpolation */
         tension?: number;
-        /** controls the order of data points before rendering */
-        sort?: ConstantAccessor<RawValue, Datum> | { channel: 'stroke' | 'fill' };
         /** options for stacking area data values */
         stack?: Partial<StackOptions>;
         /** if true, renders using Canvas instead of SVG */

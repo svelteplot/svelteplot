@@ -1,7 +1,7 @@
 <!-- @component
     Creates an area chart with filled regions between two x-y value pairs
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface AreaMarkProps extends BaseMarkProps<Datum>, LinkableMarkProps<Datum> {
         /** the input data array; each element becomes one point in the area */
         data?: Datum[];
@@ -19,8 +19,6 @@
         curve?: CurveName | CurveFactory;
         /** the tension parameter for cardinal or Catmull-Rom curve interpolation */
         tension?: number;
-        /** controls the order of data points before rendering */
-        sort?: ConstantAccessor<RawValue> | { channel: 'stroke' | 'fill' };
         /** options for stacking area data values */
         stack?: Partial<StackOptions>;
         /** if true, renders using Canvas instead of SVG */
@@ -106,12 +104,18 @@
 
     function groupAndSort(data: ScaledDataRecord[]) {
         const groups = groupByKey
-            ? d3Groups(data, (d) => resolveProp(groupByKey, d.datum)).map((d) => d[1])
+            ? d3Groups(data, (d) => resolveProp(groupByKey, d.datum as Datum)).map((d) => d[1])
             : [data];
         if (options.sort) {
             return groups.toSorted((a, b) => {
-                const av = resolveChannel('sort', a[0].datum, options) as string | number | null;
-                const bv = resolveChannel('sort', b[0].datum, options) as string | number | null;
+                const av = resolveChannel('sort', a[0].datum as Datum, options) as
+                    | string
+                    | number
+                    | null;
+                const bv = resolveChannel('sort', b[0].datum as Datum, options) as
+                    | string
+                    | number
+                    | null;
                 return av! > bv! ? 1 : -1;
             });
         }
@@ -136,7 +140,7 @@
                     {@const datum = areaData[0]}
                     {#if areaData.length > 0}
                         <Anchor options={options as any} {datum}>
-                            {@const title = resolveProp(options.title, datum.datum, '')}
+                            {@const title = resolveProp(options.title, datum.datum as Datum, '')}
                             {@const [style, styleClass] = resolveStyles(
                                 plot,
                                 datum,
@@ -147,14 +151,14 @@
                             <path
                                 class={[
                                     'area',
-                                    resolveProp(areaClass, areaData[0].datum),
+                                    resolveProp(areaClass, areaData[0].datum as Datum),
                                     styleClass
                                 ]}
                                 clip-path={options.clipPath}
                                 d={areaPath(areaData)}
                                 filter={resolveProp(
                                     options.svgFilter,
-                                    datum.datum,
+                                    datum.datum as Datum,
                                     undefined
                                 ) as string | undefined}
                                 {@attach addEventHandlers({

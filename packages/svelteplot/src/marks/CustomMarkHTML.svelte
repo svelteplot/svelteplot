@@ -3,7 +3,7 @@
     For showing custom HTML tooltips positioned at x/y coordinates
 -->
 
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface CustomMarkHTMLProps {
         /** the input data array */
         data: Datum[];

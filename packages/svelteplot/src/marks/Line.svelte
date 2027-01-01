@@ -1,7 +1,7 @@
 <!-- @component
     Creates line charts with connecting points in a dataset with customizable curves and markers
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface LineMarkProps extends MarkerOptions, BaseMarkProps<Datum> {
         /** the input data array; each element becomes one point in the line */
         data?: Datum[];
@@ -21,8 +21,6 @@
         curve?: CurveName | CurveFactory | 'auto';
         /** the tension parameter for cardinal or Catmull-Rom curve interpolation */
         tension?: number;
-        /** controls the order of data points before rendering */
-        sort?: ConstantAccessor<RawValue, Datum> | { channel: 'stroke' | 'fill' };
         /** text label to render along the line path using a textPath element */
         text?: ConstantAccessor<string, Datum>;
         /** the fill color for the text label rendered along the line */
@@ -112,7 +110,7 @@
         let primaryGroup: ScaledDataRecord[] = [];
         let lastPrimaryValue: unknown;
         for (const d of data) {
-            const primaryValue = resolveProp(groupByKey!, d.datum);
+            const primaryValue = resolveProp(groupByKey!, d.datum as Datum);
             if (primaryValue === lastPrimaryValue) {
                 primaryGroup.push(d);
             } else {
@@ -131,10 +129,10 @@
         for (const pGroup of primaryGroups) {
             if (pGroup.length === 0) continue;
             let subGroup: ScaledDataRecord[] = [pGroup[0]];
-            let lastSecondaryValue = resolveProp(secondaryKey, pGroup[0].datum);
+            let lastSecondaryValue = resolveProp(secondaryKey, pGroup[0].datum as Datum);
             for (let i = 1; i < pGroup.length; i++) {
                 const d = pGroup[i];
-                const secondaryValue = resolveProp(secondaryKey, d.datum);
+                const secondaryValue = resolveProp(secondaryKey, d.datum as Datum);
                 if (secondaryValue === lastSecondaryValue) {
                     subGroup.push(d);
                 } else {
@@ -200,7 +198,8 @@
                     {#each groupedLineData as lineData, i (i)}
                         {@const pathString = linePath(lineData)}
                         {#if pathString}
-                            <GroupMultiple class={resolveProp(lineClass, lineData[0].datum)}>
+                            <GroupMultiple
+                                class={resolveProp(lineClass, lineData[0].datum as Datum)}>
                                 {#if options.outlineStroke}
                                     {@const [outlineStyle, outlineStyleClass] = resolveStyles(
                                         plot,
@@ -214,7 +213,7 @@
                                                 options.outlineStrokeWidth ||
                                                 ((resolveProp(
                                                     options.strokeWidth,
-                                                    lineData[0].datum,
+                                                    lineData[0].datum as Datum,
                                                     1.4
                                                 ) as number) ?? 1.4) + 2
                                         },
@@ -284,11 +283,14 @@
                                     style={style ?? ''}
                                     class={styleClass ?? undefined}
                                     text={text
-                                        ? ((resolveProp(text, lineData[0].datum) as string) ?? '')
+                                        ? ((resolveProp(
+                                              text,
+                                              lineData[0].datum as Datum
+                                          ) as string) ?? '')
                                         : ''}
                                     startOffset={(resolveProp(
                                         options.textStartOffset,
-                                        lineData[0].datum,
+                                        lineData[0].datum as Datum,
                                         '50%'
                                     ) as string) ?? '50%'}
                                     textStyle={textStyle ?? ''}

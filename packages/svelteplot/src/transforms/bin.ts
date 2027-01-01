@@ -10,7 +10,7 @@ import {
     thresholdSturges,
     type ThresholdCountGenerator
 } from 'd3-array';
-import { reduceOutputs, type ReducerName } from '../helpers/reduce.js';
+import { reduceOutputs, type OutputReducers } from '../helpers/reduce.js';
 import { groupFacetsAndZ } from '../helpers/group.js';
 import { isDate } from '../helpers/typeChecks.js';
 import { ORIGINAL_NAME_KEYS } from 'svelteplot/constants';
@@ -25,16 +25,11 @@ type BinBaseOptions = {
     reverse?: boolean;
 };
 
-type ReducerOption = ReducerName | ((group: DataRecord[]) => RawValue);
-
-type AdditionalOutputChannels = Partial<{
-    fill: ReducerOption;
-    stroke: ReducerOption;
-    r: ReducerOption;
-    opacity: ReducerOption;
-    fillOpacity: ReducerOption;
-    strokeOpacity: ReducerOption;
-}>;
+type AdditionalOutputChannels<T = DataRecord, K extends string = never> = OutputReducers<
+    T,
+    'fill' | 'stroke' | 'r' | 'opacity' | 'fillOpacity' | 'strokeOpacity',
+    K
+>;
 
 const CHANNELS = {
     x: Symbol('x'),
@@ -45,23 +40,16 @@ const CHANNELS = {
     y2: Symbol('y2')
 };
 
-export type BinXOptions = BinBaseOptions &
-    AdditionalOutputChannels &
-    Partial<{
-        y: ReducerOption;
-        y1: ReducerOption;
-        y2: ReducerOption;
-    }>;
+export type BinXOptions<T = DataRecord, K extends string = never> = BinBaseOptions &
+    AdditionalOutputChannels<T, K> &
+    OutputReducers<T, 'y' | 'y1' | 'y2', K>;
 
-export type BinYOptions = BinBaseOptions &
-    AdditionalOutputChannels &
-    Partial<{
-        x: ReducerOption;
-        x1: ReducerOption;
-        x2: ReducerOption;
-    }>;
+export type BinYOptions<T = DataRecord, K extends string = never> = BinBaseOptions &
+    AdditionalOutputChannels<T, K> &
+    OutputReducers<T, 'x' | 'x1' | 'x2', K>;
 
-type BinOptions = BinBaseOptions & AdditionalOutputChannels;
+type BinOptions<T = DataRecord, K extends string = never> = BinBaseOptions &
+    AdditionalOutputChannels<T, K>;
 
 const ThresholdGenerators: { [k in NamedThresholdsGenerator]: ThresholdCountGenerator } = {
     auto: thresholdScott,
@@ -163,11 +151,11 @@ function binBy(
  * @param param0
  * @param options
  */
-export function binX(
-    { data, ...channels }: TransformArg<DataRecord>,
-    options: BinXOptions = { thresholds: 'auto', cumulative: false }
+export function binX<T extends object = DataRecord, K extends string = never>(
+    args: TransformArg<T> & { [Key in K]: unknown },
+    options: BinXOptions<T, K> = { thresholds: 'auto', cumulative: false }
 ): TransformArg<DataRecord> {
-    return binBy('x', { data, ...channels }, options);
+    return binBy('x', args as any, options as any);
 }
 
 /**
@@ -176,20 +164,21 @@ export function binX(
  * @param param0
  * @param options
  */
-export function binY(
-    { data, ...channels }: TransformArg<DataRecord>,
-    options: BinYOptions = { thresholds: 'auto', cumulative: false }
+export function binY<T extends object = DataRecord, K extends string = never>(
+    args: TransformArg<T> & { [Key in K]: unknown },
+    options: BinYOptions<T, K> = { thresholds: 'auto', cumulative: false }
 ): TransformArg<DataRecord> {
-    return binBy('y', { data, ...channels }, options);
+    return binBy('y', args as any, options as any);
 }
 
 /**
  * for binning in x and y dimension simultaneously
  */
-export function bin(
-    { data, ...channels }: TransformArg<DataRecord>,
-    options: BinOptions = { thresholds: 'auto', cumulative: false }
+export function bin<T extends object = DataRecord, K extends string = never>(
+    args: TransformArg<T> & { [Key in K]: unknown },
+    options: BinOptions<T, K> = { thresholds: 'auto', cumulative: false }
 ): TransformArg<DataRecord> {
+    const { data, ...channels } = args as unknown as TransformArg<DataRecord>;
     const { domain, thresholds = 'auto', interval } = options;
 
     const binX = d3Bin<DataRecord, number>();

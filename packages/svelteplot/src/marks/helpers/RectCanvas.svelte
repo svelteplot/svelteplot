@@ -2,7 +2,7 @@
 @component
 Helper class for rendering Cell, Bar and Rect marks in canvas
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface RectCanvasProps {
         data: ScaledDataRecord<Datum>[];
         options: BaseMarkProps<Datum> & BaseRectMarkProps<Datum>;

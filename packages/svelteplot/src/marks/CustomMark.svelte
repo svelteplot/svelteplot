@@ -2,7 +2,7 @@
     @component
     For showing custom SVG marks positioned at x/y coordinates
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface CustomMarkProps extends BaseMarkProps<Datum> {
         /** the input data array */
         data?: Datum[];

@@ -2,7 +2,7 @@
 @component
 Helper component for rendering Vector marks in canvas
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface VectorCanvasProps {
         data: ScaledDataRecord<Datum>[];
         options: BaseMarkProps<Datum> & {

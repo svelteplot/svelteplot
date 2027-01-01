@@ -19,7 +19,7 @@ export type BollingerOptions = {
 export function bollingerX<T>(
     args: TransformArg<T>,
     options: BollingerOptions = {}
-): TransformArg<T> {
+): TransformArg<DataRecord> {
     return bollingerDim('x', args, options);
 }
 
@@ -30,7 +30,7 @@ export function bollingerX<T>(
 export function bollingerY<T>(
     args: TransformArg<T>,
     options: BollingerOptions = {}
-): TransformArg<T> {
+): TransformArg<DataRecord> {
     return bollingerDim('y', args, options);
 }
 
@@ -38,7 +38,7 @@ export function bollingerDim<T>(
     dim: 'x' | 'y',
     { data, ...channels }: TransformArg<T>,
     options: BollingerOptions = {}
-): TransformArg<T> {
+): TransformArg<DataRecord> {
     const { n = 20, k = 2 } = options;
     const bands = bollinger(
         data.map((datum) => resolveChannel(dim, datum as DataRecord, channels)) as number[],
@@ -52,8 +52,8 @@ export function bollingerDim<T>(
             __lo: bands[0][i],
             __avg: bands[1][i],
             __hi: bands[2][i]
-        })) as T[],
-        ...channels,
+        })) as DataRecord[],
+        ...(channels as any),
         [otherDim]: '__x',
         [dim]: '__avg',
         [`${otherDim}1`]: '__x',

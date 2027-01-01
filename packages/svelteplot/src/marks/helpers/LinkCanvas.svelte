@@ -2,7 +2,7 @@
 @component
 Helper component for rendering Link marks in canvas
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface LinkCanvasProps {
         data: ScaledDataRecord<Datum>[];
         options: BaseMarkProps<Datum>;

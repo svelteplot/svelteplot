@@ -2,7 +2,7 @@
     @component 
     Renders a simple frame around the entire plot domain 
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface FrameMarkProps
         extends
             Omit<BaseMarkProps<Datum>, 'fill' | 'stroke' | 'fillOpacity' | 'strokeOpacity'>,

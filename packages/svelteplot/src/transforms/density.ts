@@ -96,7 +96,7 @@ const KERNEL: Record<KernelName, (u: number) => number> = {
 export function densityX<T>(
     args: TransformArg<T>,
     options: DensityOptions<T> & { channel?: 'y' | 'y1' | 'y2' }
-): TransformArg<T> {
+): TransformArg<DataRecord> {
     return density1d('x', args, options);
 }
 
@@ -106,7 +106,7 @@ export function densityX<T>(
 export function densityY<T>(
     args: TransformArg<T>,
     options: DensityOptions<T> & { channel?: 'x' | 'x1' | 'x2' }
-): TransformArg<T> {
+): TransformArg<DataRecord> {
     return density1d('y', args, options);
 }
 
@@ -156,7 +156,7 @@ function density1d<T>(
     independent: 'x' | 'y',
     { data, weight, ...channels }: TransformArg<T>,
     options: DensityOptions<T> = {}
-): TransformArg<T> {
+): TransformArg<DataRecord> {
     const densityChannel = independent === 'x' ? 'y' : 'x';
 
     const { kernel, bandwidth, interval, trim, channel, cumulative } = {

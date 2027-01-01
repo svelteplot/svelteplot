@@ -1,7 +1,7 @@
 <!-- @component
     Internal shared box plot implementation for BoxX and BoxY
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     type Orientation = 'x' | 'y';
 
     interface BoxMarkProps extends Pick<
