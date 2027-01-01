@@ -59,6 +59,7 @@ isRecords(t.groupX({ data, x: (d) => isRow(d) }, { y: 'count' }).data);
 isRecords(t.groupY({ data, y: (d) => isRow(d) }, { x: 'count' }).data);
 isRecords(t.groupZ({ data, z: (d) => isRow(d) }, { x: 'mean' }).data);
 isRecords(t.densityX({ data, x: (d) => isRow(d) }, {}).data);
+isRecords(t.mapX({ data: [1, 2, 3], x: (d) => d }, 'cumsum').data);
 isRecords(t.bollingerY({ data, y: (d) => isRow(d) }).data);
 
 // `sort` takes accessors and comparators
@@ -71,6 +72,13 @@ t.groupX({ data, x: 'kind' }, { y: (g) => isRows(g) });
 t.groupX({ data, x: 'kind', y: 'price' }, { y: (g) => isValues(g), r: (g) => isRows(g) });
 t.binX({ data, x: (d) => d.price, y: 'price' }, { y: (g) => isValues(g), r: (g) => isRows(g) });
 t.groupZ({ data, z: 'kind', x: 'price' }, { x: (g) => isValues(g) });
+t.groupX({ data, x: 'kind', y: undefined }, { y: (g) => isRows(g) });
+// ...or `any[]` if that isn't known statically
+declare const maybeField: 'price' | undefined;
+const isUnknown = expectType<any[]>();
+t.groupX({ data, x: 'kind', y: maybeField }, { y: (g) => isUnknown(g) });
+t.binX<Row>({ data, x: 'price', y: 'price' }, { y: (g) => isUnknown(g) });
+t.binX(t.filter({ data, x: 'price' }), { y: (g) => isUnknown(g) });
 
 // type aliases, untyped data and chaining
 t.binX({ data: aliasData, x: (d) => d.price }, { y: 'count' });

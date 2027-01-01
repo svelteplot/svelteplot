@@ -10,18 +10,28 @@ type ReducerFunc = (group: Iterable<any>, ...rest: any[]) => any;
 type ReducerOption = ReducerName | ReducerFunc;
 
 /**
- * a reducer for an output channel `O` of a grouping transform: a reducer name or a
- * function. The function receives the grouped rows, or the resolved channel values
- * if the channel is also mapped in the transform input (`K` holds the input's keys).
- * If the input's keys aren't known statically, either is possible.
+ * what a reducer function for output channel `O` receives: the channel's resolved values if
+ * the channel is mapped in the transform input `Input`, or the grouped rows if it isn't or
+ * is null. If that isn't known statically, either is possible.
  */
-export type OutputReducer<T, O extends string, K extends string = never> =
+type ReducerInput<T, O extends string, Input> = string extends keyof Input
+    ? any[]
+    : O extends keyof Input
+      ? [Input[O]] extends [null | undefined]
+          ? T[]
+          : [Input[O]] extends [NonNullable<Input[O]>]
+            ? RawValue[]
+            : any[]
+      : T[];
+
+/** a reducer name, or a function that reduces the grouped rows or channel values */
+export type OutputReducer<T, O extends string, Input = Record<string, unknown>> =
     | ReducerName
-    | ((group: string extends K ? any[] : O extends K ? RawValue[] : T[]) => RawValue);
+    | ((group: ReducerInput<T, O, Input>) => RawValue);
 
 /** maps output channel names to their reducers */
-export type OutputReducers<T, O extends string, K extends string = never> = {
-    [Channel in O]?: OutputReducer<T, Channel, K>;
+export type OutputReducers<T, O extends string, Input = Record<string, unknown>> = {
+    [Channel in O]?: OutputReducer<T, Channel, Input>;
 };
 
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;

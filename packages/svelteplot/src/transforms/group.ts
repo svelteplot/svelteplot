@@ -21,31 +21,31 @@ type GroupBaseOptions<T = DataRecord> = {
     copy?: (keyof T)[];
 };
 
-type AdditionalOutputChannels<T = DataRecord, K extends string = never> = OutputReducers<
+type AdditionalOutputChannels<T = DataRecord, Input = Record<string, unknown>> = OutputReducers<
     T,
     'fill' | 'stroke' | 'r' | 'opacity' | 'fillOpacity' | 'strokeOpacity',
-    K
+    Input
 >;
 
-type GroupXOptions<T = DataRecord, K extends string = never> = GroupBaseOptions<T> &
-    AdditionalOutputChannels<T, K> &
-    OutputReducers<T, 'y' | 'y1' | 'y2', K> & { xPropName?: string };
+type GroupXOptions<T = DataRecord, Input = Record<string, unknown>> = GroupBaseOptions<T> &
+    AdditionalOutputChannels<T, Input> &
+    OutputReducers<T, 'y' | 'y1' | 'y2', Input> & { xPropName?: string };
 
-type GroupYOptions<T = DataRecord, K extends string = never> = GroupBaseOptions<T> &
-    AdditionalOutputChannels<T, K> &
-    OutputReducers<T, 'x' | 'x1' | 'x2', K> & { yPropName?: string };
+type GroupYOptions<T = DataRecord, Input = Record<string, unknown>> = GroupBaseOptions<T> &
+    AdditionalOutputChannels<T, Input> &
+    OutputReducers<T, 'x' | 'x1' | 'x2', Input> & { yPropName?: string };
 
-type GroupZOptions<T = DataRecord, K extends string = never> =
-    | GroupXOptions<T, K>
-    | GroupYOptions<T, K>;
+type GroupZOptions<T = DataRecord, Input = Record<string, unknown>> =
+    | GroupXOptions<T, Input>
+    | GroupYOptions<T, Input>;
 
 /**
  * groups the dataset by x and y channel and optionally reduces the group items
  * to output channels fill, stroke, r, opacity, fillOpacity, or strokeOpacity
  */
-export function group<T extends object = DataRecord, K extends string = never>(
-    args: TransformArg<T> & { [Key in K]: unknown },
-    options: GroupXOptions<T, K> = {}
+export function group<T extends object = DataRecord, Input = Record<string, unknown>>(
+    args: TransformArg<T> & Input,
+    options: GroupXOptions<T, Input> = {}
 ): TransformArg<DataRecord> {
     const { data, ...channels } = args as unknown as TransformArg<DataRecord>;
     if (channels.x == null || channels.y == null)
@@ -96,9 +96,9 @@ export function group<T extends object = DataRecord, K extends string = never>(
  * groups the dataset by the x channel and optionally reduces the group items
  * to output channels y, y1, y2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
  */
-export function groupX<T extends object = DataRecord, K extends string = never>(
-    input: TransformArg<T> & { [Key in K]: unknown },
-    options: GroupXOptions<T, K> = {}
+export function groupX<T extends object = DataRecord, Input = Record<string, unknown>>(
+    input: TransformArg<T> & Input,
+    options: GroupXOptions<T, Input> = {}
 ): TransformArg<DataRecord> {
     return groupXYZ('x', input as any, options as any);
 }
@@ -107,9 +107,9 @@ export function groupX<T extends object = DataRecord, K extends string = never>(
  * groups the dataset by the y channel and optionally reduces the group items
  * to output channels x, x1, x2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
  */
-export function groupY<T extends object = DataRecord, K extends string = never>(
-    input: TransformArg<T> & { [Key in K]: unknown },
-    options: GroupYOptions<T, K> = {}
+export function groupY<T extends object = DataRecord, Input = Record<string, unknown>>(
+    input: TransformArg<T> & Input,
+    options: GroupYOptions<T, Input> = {}
 ): TransformArg<DataRecord> {
     return groupXYZ('y', input as any, options as any);
 }
@@ -119,9 +119,9 @@ export function groupY<T extends object = DataRecord, K extends string = never>(
  * to output channels x, x1, x2, y, y1, y2, fill, stroke, r, opacity, fillOpacity,
  * or strokeOpacity
  */
-export function groupZ<T extends object = DataRecord, K extends string = never>(
-    input: TransformArg<T> & { [Key in K]: unknown },
-    options: GroupZOptions<T, K> = {}
+export function groupZ<T extends object = DataRecord, Input = Record<string, unknown>>(
+    input: TransformArg<T> & Input,
+    options: GroupZOptions<T, Input> = {}
 ): TransformArg<DataRecord> {
     return groupXYZ('z', input as any, options as any);
 }

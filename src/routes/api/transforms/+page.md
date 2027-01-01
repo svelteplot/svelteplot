@@ -13,9 +13,7 @@ Jump to transforms: [bin](/api/transforms#bin), [binX](/api/transforms#binX), [b
 for binning in x and y dimension simultaneously
 
 ```ts
-bin<T extends object = DataRecord, K extends string = never>(args: TransformArg<T> & {
-    [Key in K]: unknown;
-}, options: BinOptions<T, K>): TransformArg<DataRecord>
+bin<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: BinOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### BinOptions
@@ -23,8 +21,8 @@ bin<T extends object = DataRecord, K extends string = never>(args: TransformArg<
 ```ts
 type BinOptions<
   T = DataRecord,
-  K extends string = never
-> = BinBaseOptions & AdditionalOutputChannels<T, K>;
+  Input = Record<string, unknown>
+> = BinBaseOptions & AdditionalOutputChannels<T, Input>;
 ```
 
 ### BinBaseOptions
@@ -49,7 +47,7 @@ type BinOptions<
 ```ts
 type AdditionalOutputChannels<
   T = DataRecord,
-  K extends string = never
+  Input = Record<string, unknown>
 > = OutputReducers<
   T,
   | 'fill'
@@ -58,7 +56,7 @@ type AdditionalOutputChannels<
   | 'opacity'
   | 'fillOpacity'
   | 'strokeOpacity',
-  K
+  Input
 >;
 ```
 
@@ -70,33 +68,24 @@ maps output channel names to their reducers
 export type OutputReducers<
   T,
   O extends string,
-  K extends string = never
+  Input = Record<string, unknown>
 > = {
-  [Channel in O]?: OutputReducer<T, Channel, K>;
+  [Channel in O]?: OutputReducer<T, Channel, Input>;
 };
 ```
 
 ### OutputReducer
 
-a reducer for an output channel `O` of a grouping transform: a reducer name or a
-function. The function receives the grouped rows, or the resolved channel values
-if the channel is also mapped in the transform input (`K` holds the input's keys).
-If the input's keys aren't known statically, either is possible.
+a reducer name, or a function that reduces the grouped rows or channel values
 
 ```ts
 export type OutputReducer<
   T,
   O extends string,
-  K extends string = never
+  Input = Record<string, unknown>
 > =
   | ReducerName
-  | ((
-      group: string extends K
-        ? any[]
-        : O extends K
-          ? RawValue[]
-          : T[]
-    ) => RawValue);
+  | ((group: ReducerInput<T, O, Input>) => RawValue);
 ```
 
 ### ReducerName
@@ -134,9 +123,7 @@ export type ReducerPercentile =
 Bins on x. Also groups on y and the first channel of z, fill, or stroke, if any.
 
 ```ts
-binX<T extends object = DataRecord, K extends string = never>(args: TransformArg<T> & {
-    [Key in K]: unknown;
-}, options: BinXOptions<T, K>): TransformArg<DataRecord>
+binX<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: BinXOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### BinXOptions
@@ -144,10 +131,10 @@ binX<T extends object = DataRecord, K extends string = never>(args: TransformArg
 ```ts
 export type BinXOptions<
   T = DataRecord,
-  K extends string = never
+  Input = Record<string, unknown>
 > = BinBaseOptions &
-  AdditionalOutputChannels<T, K> &
-  OutputReducers<T, 'y' | 'y1' | 'y2', K>;
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'y' | 'y1' | 'y2', Input>;
 ```
 
 Uses: [BinBaseOptions](/api/transforms#BinBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [OutputReducers](/api/transforms#OutputReducers)
@@ -157,9 +144,7 @@ Uses: [BinBaseOptions](/api/transforms#BinBaseOptions), [AdditionalOutputChannel
 Bins on y. Also groups on y and the first channel of z, fill, or stroke, if any.
 
 ```ts
-binY<T extends object = DataRecord, K extends string = never>(args: TransformArg<T> & {
-    [Key in K]: unknown;
-}, options: BinYOptions<T, K>): TransformArg<DataRecord>
+binY<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: BinYOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### BinYOptions
@@ -167,10 +152,10 @@ binY<T extends object = DataRecord, K extends string = never>(args: TransformArg
 ```ts
 export type BinYOptions<
   T = DataRecord,
-  K extends string = never
+  Input = Record<string, unknown>
 > = BinBaseOptions &
-  AdditionalOutputChannels<T, K> &
-  OutputReducers<T, 'x' | 'x1' | 'x2', K>;
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'x' | 'x1' | 'x2', Input>;
 ```
 
 Uses: [BinBaseOptions](/api/transforms#BinBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [OutputReducers](/api/transforms#OutputReducers)
@@ -277,7 +262,7 @@ filter<T>({ data, ...channels }: TransformArg<T>): TransformArg<T>
 Maps one or more positional channels using specified mapping methods.
 
 ```ts
-map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<T>
+map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<MappedRow<T>>
 ```
 
 ### MapOptions
@@ -329,7 +314,7 @@ export type MapIndexFunction = (
 Maps the x channel values using the specified mapping method.
 
 ```ts
-mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<T>
+mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<MappedRow<T>>
 ```
 
 ## mapY
@@ -337,7 +322,7 @@ mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<T>
 Maps the y channel values using the specified mapping method.
 
 ```ts
-mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<T>
+mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<MappedRow<T>>
 ```
 
 ## normalizeX
@@ -427,9 +412,7 @@ groups the dataset by x and y channel and optionally reduces the group items
 to output channels fill, stroke, r, opacity, fillOpacity, or strokeOpacity
 
 ```ts
-group<T extends object = DataRecord, K extends string = never>(args: TransformArg<T> & {
-    [Key in K]: unknown;
-}, options: GroupXOptions<T, K>): TransformArg<DataRecord>
+group<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: GroupXOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### GroupXOptions
@@ -437,10 +420,10 @@ group<T extends object = DataRecord, K extends string = never>(args: TransformAr
 ```ts
 type GroupXOptions<
   T = DataRecord,
-  K extends string = never
+  Input = Record<string, unknown>
 > = GroupBaseOptions<T> &
-  AdditionalOutputChannels<T, K> &
-  OutputReducers<T, 'y' | 'y1' | 'y2', K> & {
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'y' | 'y1' | 'y2', Input> & {
     xPropName?: string;
   };
 ```
@@ -466,9 +449,7 @@ groups the dataset by the x channel and optionally reduces the group items
 to output channels y, y1, y2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
 
 ```ts
-groupX<T extends object = DataRecord, K extends string = never>(input: TransformArg<T> & {
-    [Key in K]: unknown;
-}, options: GroupXOptions<T, K>): TransformArg<DataRecord>
+groupX<T extends object = DataRecord, Input = Record<string, unknown>>(input: TransformArg<T> & Input, options: GroupXOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 Options: [GroupXOptions](/api/transforms#GroupXOptions)
@@ -479,9 +460,7 @@ groups the dataset by the y channel and optionally reduces the group items
 to output channels x, x1, x2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
 
 ```ts
-groupY<T extends object = DataRecord, K extends string = never>(input: TransformArg<T> & {
-    [Key in K]: unknown;
-}, options: GroupYOptions<T, K>): TransformArg<DataRecord>
+groupY<T extends object = DataRecord, Input = Record<string, unknown>>(input: TransformArg<T> & Input, options: GroupYOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### GroupYOptions
@@ -489,10 +468,10 @@ groupY<T extends object = DataRecord, K extends string = never>(input: Transform
 ```ts
 type GroupYOptions<
   T = DataRecord,
-  K extends string = never
+  Input = Record<string, unknown>
 > = GroupBaseOptions<T> &
-  AdditionalOutputChannels<T, K> &
-  OutputReducers<T, 'x' | 'x1' | 'x2', K> & {
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'x' | 'x1' | 'x2', Input> & {
     yPropName?: string;
   };
 ```
@@ -506,9 +485,7 @@ to output channels x, x1, x2, y, y1, y2, fill, stroke, r, opacity, fillOpacity,
 or strokeOpacity
 
 ```ts
-groupZ<T extends object = DataRecord, K extends string = never>(input: TransformArg<T> & {
-    [Key in K]: unknown;
-}, options: GroupZOptions<T, K>): TransformArg<DataRecord>
+groupZ<T extends object = DataRecord, Input = Record<string, unknown>>(input: TransformArg<T> & Input, options: GroupZOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### GroupZOptions
@@ -516,8 +493,8 @@ groupZ<T extends object = DataRecord, K extends string = never>(input: Transform
 ```ts
 type GroupZOptions<
   T = DataRecord,
-  K extends string = never
-> = GroupXOptions<T, K> | GroupYOptions<T, K>;
+  Input = Record<string, unknown>
+> = GroupXOptions<T, Input> | GroupYOptions<T, Input>;
 ```
 
 Uses: [GroupXOptions](/api/transforms#GroupXOptions), [GroupYOptions](/api/transforms#GroupYOptions)
@@ -876,6 +853,16 @@ windowY<T extends object = DataRecord>(args: TransformArg<T>, options: WindowOpt
 Options: [WindowOptions](/api/transforms#WindowOptions)
 
 ## Type details
+
+### MappedRow
+
+mapped rows keep their type, while raw values such as numbers are turned into records
+
+```ts
+export type MappedRow<T> = T extends object
+  ? T
+  : DataRecord;
+```
 
 ### GenericMarkOptions
 

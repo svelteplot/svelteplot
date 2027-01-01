@@ -14,10 +14,13 @@ import { groupFacetsAndZ } from '../helpers/group.js';
 import { resolveChannel } from '../helpers/resolve.js';
 import { sort } from './sort';
 
+/** mapped rows keep their type, while raw values such as numbers are turned into records */
+export type MappedRow<T> = T extends object ? T : DataRecord;
+
 /**
  * Maps one or more positional channels using specified mapping methods.
  */
-export function map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<T> {
+export function map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<MappedRow<T>> {
     const { data, ...channels } = sort(args);
     const newChannels: Channels<T> = {};
     const newData: DataRecord[] = [];
@@ -39,13 +42,13 @@ export function map<T>(args: TransformArg<T>, options: MapOptions): TransformArg
         }
     });
 
-    return { data: newData, ...channels, ...newChannels } as unknown as TransformArg<T>;
+    return { data: newData, ...channels, ...newChannels } as unknown as TransformArg<MappedRow<T>>;
 }
 
 /**
  * Maps the x channel values using the specified mapping method.
  */
-export function mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<T> {
+export function mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<MappedRow<T>> {
     let { x, x1, x2 } = args;
     if (x === undefined && x1 === undefined && x2 === undefined) args = { ...args, x: identity };
     const outputs: MapOptions = {};
@@ -58,7 +61,7 @@ export function mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<
 /**
  * Maps the y channel values using the specified mapping method.
  */
-export function mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<T> {
+export function mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<MappedRow<T>> {
     let { y, y1, y2 } = args;
     if (y === undefined && y1 === undefined && y2 === undefined) args = { ...args, y: identity };
     const outputs: MapOptions = {};
