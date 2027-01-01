@@ -4,8 +4,10 @@ import { numericTickFormat } from '../src/helpers/formats.js';
 import AxisXTest from './axisX.test.svelte';
 import AxisYTest from './axisY.test.svelte';
 
-const labels = (ticks: number[], options: Intl.NumberFormatOptions = {}) =>
-    ticks.map(numericTickFormat(ticks, 'en-US', options));
+const labels = (ticks: (number | string)[], options: Intl.NumberFormatOptions = {}) => {
+    const format = numericTickFormat(ticks, 'en-US', options);
+    return ticks.map((tick) => format(tick as number));
+};
 
 const compact = { notation: 'compact' } as const;
 
@@ -17,6 +19,23 @@ describe('numericTickFormat', () => {
 
     it('adds digits if decimal labels would repeat', () => {
         expect(labels([1.0001, 1.0002, 1.0003])).toEqual(['1.0001', '1.0002', '1.0003']);
+    });
+
+    it('includes numeric strings when checking for repeated labels', () => {
+        expect(labels(['1.0001', '1.0002', '1.0003'])).toEqual(['1.0001', '1.0002', '1.0003']);
+        expect(labels([1, '1', '1.0001'])).toEqual(['1', '1', '1.0001']);
+    });
+
+    it('uses significant digits for values smaller than 12 fractional digits', () => {
+        expect(labels([1e-13, 2e-13, 3e-13])).toEqual([
+            '0.0000000000001',
+            '0.0000000000002',
+            '0.0000000000003'
+        ]);
+        expect(labels([1e-15, 2e-15], { style: 'percent' })).toEqual([
+            '0.0000000000001%',
+            '0.0000000000002%'
+        ]);
     });
 
     it('adds digits if percent labels would repeat', () => {
@@ -59,5 +78,29 @@ describe('axis labels', () => {
         const result = texts(container, 'x');
         expect(result).toContain('13.5');
         expect(result).not.toContain('');
+    });
+
+    it('labels custom numeric-string ticks on the x axis', () => {
+        const { container } = render(AxisXTest, {
+            props: {
+                plotArgs: { width: 800, x: { domain: [1, 1.001] } },
+                axisArgs: { data: ['1.0001', '1.0002', '1.0003'] }
+            }
+        });
+        expect(texts(container, 'x')).toEqual(['1.0001', '1.0002', '1.0003']);
+    });
+
+    it('labels tiny ticks on the y axis', () => {
+        const { container } = render(AxisYTest, {
+            props: {
+                plotArgs: { height: 400, y: { domain: [1e-13, 3e-13] } },
+                axisArgs: { data: [1e-13, 2e-13, 3e-13] }
+            }
+        });
+        expect(texts(container, 'y')).toEqual([
+            '0.0000000000001',
+            '0.0000000000002',
+            '0.0000000000003'
+        ]);
     });
 });

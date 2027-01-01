@@ -27,7 +27,12 @@ export function numericTickFormat(
 ): (d: number) => string {
     const defaultFormat = new Intl.NumberFormat(locale, options);
     const values = Array.from(
-        new Set(ticks.filter((d): d is number => typeof d === 'number' && Number.isFinite(d)))
+        new Set(
+            ticks
+                .filter((d): d is number | string => typeof d === 'number' || typeof d === 'string')
+                .map(Number)
+                .filter(Number.isFinite)
+        )
     );
     const isDistinct = (format: Intl.NumberFormat) =>
         new Set(values.map((d) => format.format(d))).size === values.length;
@@ -37,7 +42,7 @@ export function numericTickFormat(
     }
 
     // compact numbers are rounded to significant digits, other numbers to fraction digits.
-    // More than 12 digits would only reveal floating point errors.
+    // Limit this first pass to 12 digits to avoid exposing floating point errors.
     const key =
         options.notation === 'compact' ? 'maximumSignificantDigits' : 'maximumFractionDigits';
     for (let digits = options.notation === 'compact' ? 3 : 1; digits <= 12; digits++) {
@@ -45,5 +50,12 @@ export function numericTickFormat(
         const format = new Intl.NumberFormat(locale, { ...options, [key]: digits });
         if (isDistinct(format)) return (d) => format.format(d);
     }
-    return (d) => defaultFormat.format(d);
+
+    // Significant digits also work for values too small for 12 fractional digits.
+    let format = defaultFormat;
+    for (let digits = 1; digits <= 21; digits++) {
+        format = new Intl.NumberFormat(locale, { ...options, maximumSignificantDigits: digits });
+        if (isDistinct(format)) break;
+    }
+    return (d) => format.format(d);
 }
