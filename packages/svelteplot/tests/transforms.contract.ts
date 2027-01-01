@@ -73,6 +73,7 @@ t.groupX({ data, x: 'kind', y: 'price' }, { y: (g) => isValues(g), r: (g) => isR
 t.binX({ data, x: (d) => d.price, y: 'price' }, { y: (g) => isValues(g), r: (g) => isRows(g) });
 t.groupZ({ data, z: 'kind', x: 'price' }, { x: (g) => isValues(g) });
 t.groupX({ data, x: 'kind', y: undefined }, { y: (g) => isRows(g) });
+t.groupX({ data, x: 'kind', y: null }, { y: (g) => isRows(g) });
 // ...or `any[]` if that isn't known statically
 declare const maybeField: 'price' | undefined;
 const isUnknown = expectType<any[]>();
@@ -86,6 +87,11 @@ t.binX({ data: anyData, x: (d) => d.anything }, { y: 'count' });
 t.stackY(t.binX({ data, x: 'price', fill: 'kind' }, { y: 'count' }));
 t.selectLast(t.windowY(t.filter({ data, x: 'date', y: 'price' }), { k: 3 }));
 t.groupX({ data, x: 'kind' }, { copy: ['price'], y: 'count' });
+
+// mark props pass through transforms, and the row type is inferred from `data` only
+isRows(t.windowY({ data, y: 'price', onclick: (_event: Event) => {} }, { k: 3 }).data);
+isRows(t.filter({ data, onclick: (_event, d) => void isRow(d) }).data);
+isRows(t.reverse({ data, sort: (a: Row, b: Row) => a.price - b.price }).data);
 
 // @ts-expect-error unknown field in an accessor
 t.binX({ data, x: (d) => d.pricee }, { y: 'count' });
