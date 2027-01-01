@@ -94,3 +94,9 @@ type AssertTrue<T extends true> = T;
 type _Line = AssertTrue<Accepts<ComponentProps<typeof Line>, Row[]>>;
 type _Rect = AssertTrue<Accepts<ComponentProps<typeof Rect>, Row[]>>;
 type _AreaY = AssertTrue<Accepts<ComponentProps<typeof AreaY>, Row[]>>;
+
+// areas resolve `sort` once per group, so they take accessors but not comparators
+type AreaYSort = ComponentProps<typeof AreaY>['sort'];
+const _areaAccessor: AreaYSort = (d) => d;
+// @ts-expect-error the second parameter is an index, not a row
+const _areaComparator: AreaYSort = (a, b) => b.price;

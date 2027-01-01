@@ -2,7 +2,8 @@
     Creates an area chart with filled regions between two x-y value pairs
 -->
 <script lang="ts" generics="Datum extends Record<string | symbol, any>">
-    interface AreaMarkProps extends BaseMarkProps<Datum>, LinkableMarkProps<Datum> {
+    interface AreaMarkProps
+        extends Omit<BaseMarkProps<Datum>, 'sort'>, LinkableMarkProps<Datum> {
         /** the input data array; each element becomes one point in the area */
         data?: Datum[];
         /** the starting horizontal position channel for the area baseline */
@@ -19,6 +20,8 @@
         curve?: CurveName | CurveFactory;
         /** the tension parameter for cardinal or Catmull-Rom curve interpolation */
         tension?: number;
+        /** controls the order of the areas; unlike in other marks, comparator functions are not supported */
+        sort?: ConstantAccessor<RawValue, Datum> | { channel: 'stroke' | 'fill' };
         /** options for stacking area data values */
         stack?: Partial<StackOptions>;
         /** if true, renders using Canvas instead of SVG */
