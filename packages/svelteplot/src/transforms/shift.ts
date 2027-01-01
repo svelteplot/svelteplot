@@ -1,6 +1,6 @@
 import { resolveChannel } from '../helpers/resolve.js';
 import { maybeTimeInterval } from '../helpers/time.js';
-import type { DataRecord, TransformArg } from '../types/index.js';
+import type { CopiedRow, DataRecord, TransformArg } from '../types/index.js';
 
 type RequireAtLeastOne<T, Keys extends keyof T = keyof T> = Pick<T, Exclude<keyof T, Keys>> &
     {
@@ -18,7 +18,7 @@ type ShiftXOptions = {
 export function shiftX<T extends object = DataRecord>(
     { data, ...channels }: TransformArg<T>,
     shiftBy: string | number | RequireAtLeastOne<ShiftXOptions>
-): TransformArg<T> {
+): TransformArg<CopiedRow<T>> {
     if (typeof shiftBy === 'number' || typeof shiftBy === 'string') {
         shiftBy = { x: shiftBy };
     }
@@ -30,9 +30,9 @@ export function shiftX<T extends object = DataRecord>(
                 data,
                 ...channels
             } as any
-        ) as unknown as TransformArg<T>;
+        ) as unknown as TransformArg<CopiedRow<T>>;
     }
-    return { data, ...channels } as TransformArg<T>;
+    return { data, ...channels } as unknown as TransformArg<CopiedRow<T>>;
 }
 
 /** per-channel shift amounts for y channels; values can be numbers or time interval strings (e.g. "1 month") */
@@ -46,7 +46,7 @@ type ShiftYOptions = {
 export function shiftY<T extends object = DataRecord>(
     { data, ...channels }: TransformArg<T>,
     shiftBy: string | number | RequireAtLeastOne<ShiftYOptions>
-): TransformArg<T> {
+): TransformArg<CopiedRow<T>> {
     if (typeof shiftBy === 'number' || typeof shiftBy === 'string') {
         shiftBy = { y: shiftBy };
     }
@@ -58,8 +58,8 @@ export function shiftY<T extends object = DataRecord>(
                 data,
                 ...channels
             } as any
-        ) as unknown as TransformArg<T>;
-    return { data, ...channels } as TransformArg<T>;
+        ) as unknown as TransformArg<CopiedRow<T>>;
+    return { data, ...channels } as unknown as TransformArg<CopiedRow<T>>;
 }
 
 function shiftChannels(

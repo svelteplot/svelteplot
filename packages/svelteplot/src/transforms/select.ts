@@ -1,6 +1,6 @@
 import { groupFacetsAndZ } from '../helpers/group.js';
 import { resolveChannel } from '../helpers/resolve.js';
-import type { ChannelName, DataRecord, TransformArg } from '../types/index.js';
+import type { ChannelName, CopiedRow, DataRecord, TransformArg } from '../types/index.js';
 
 type AtLeastOne<T, U = { [K in keyof T]: Pick<T, K> }> = Partial<T> & U[keyof U];
 
@@ -20,7 +20,7 @@ type SelectOptions =
 export function select<T extends object = DataRecord>(
     args: TransformArg<T>,
     options: SelectOptions
-): TransformArg<T> {
+): TransformArg<CopiedRow<T>> {
     const { data, ...channels } = args as unknown as TransformArg<DataRecord>;
     const newData: DataRecord[] = [];
     groupFacetsAndZ(data, channels, (items) => {
@@ -50,36 +50,48 @@ export function select<T extends object = DataRecord>(
             newData.push(selected!);
         }
     });
-    return { data: newData, ...channels } as unknown as TransformArg<T>;
+    return { data: newData, ...channels } as unknown as TransformArg<CopiedRow<T>>;
 }
 
 /**
  * Keeps only the first item of each group
  */
-export function selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
+export function selectFirst<T extends object = DataRecord>(
+    args: TransformArg<T>
+): TransformArg<CopiedRow<T>> {
     return select(args, 'first');
 }
 
 /**
  * Keeps only the last item of each group
  */
-export function selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
+export function selectLast<T extends object = DataRecord>(
+    args: TransformArg<T>
+): TransformArg<CopiedRow<T>> {
     return select(args, 'last');
 }
 
 /** keeps only the datum with the smallest x value per group */
-export function selectMinX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
+export function selectMinX<T extends object = DataRecord>(
+    args: TransformArg<T>
+): TransformArg<CopiedRow<T>> {
     return select(args, { x: 'min' });
 }
 /** keeps only the datum with the largest x value per group */
-export function selectMaxX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
+export function selectMaxX<T extends object = DataRecord>(
+    args: TransformArg<T>
+): TransformArg<CopiedRow<T>> {
     return select(args, { x: 'max' });
 }
 /** keeps only the datum with the smallest y value per group */
-export function selectMinY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
+export function selectMinY<T extends object = DataRecord>(
+    args: TransformArg<T>
+): TransformArg<CopiedRow<T>> {
     return select(args, { y: 'min' });
 }
 /** keeps only the datum with the largest y value per group */
-export function selectMaxY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
+export function selectMaxY<T extends object = DataRecord>(
+    args: TransformArg<T>
+): TransformArg<CopiedRow<T>> {
     return select(args, { y: 'max' });
 }

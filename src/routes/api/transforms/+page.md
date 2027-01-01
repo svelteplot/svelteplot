@@ -262,7 +262,7 @@ filter<T>({ data, ...channels }: TransformArg<T>): TransformArg<T>
 Maps one or more positional channels using specified mapping methods.
 
 ```ts
-map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<MappedRow<T>>
+map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<CopiedRow<T>>
 ```
 
 ### MapOptions
@@ -314,7 +314,7 @@ export type MapIndexFunction = (
 Maps the x channel values using the specified mapping method.
 
 ```ts
-mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<MappedRow<T>>
+mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<CopiedRow<T>>
 ```
 
 ## mapY
@@ -322,7 +322,7 @@ mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<MappedRow<T>>
 Maps the y channel values using the specified mapping method.
 
 ```ts
-mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<MappedRow<T>>
+mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<CopiedRow<T>>
 ```
 
 ## normalizeX
@@ -612,7 +612,7 @@ selects one datum per group based on the given criteria; use "first"/"last"
 for positional selection, or `{channel: "min"/"max"}` for value-based selection
 
 ```ts
-select<T extends object = DataRecord>(args: TransformArg<T>, options: SelectOptions): TransformArg<T>
+select<T extends object = DataRecord>(args: TransformArg<T>, options: SelectOptions): TransformArg<CopiedRow<T>>
 ```
 
 ### SelectOptions
@@ -642,7 +642,7 @@ type AtLeastOne<
 Keeps only the first item of each group
 
 ```ts
-selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
+selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectLast
@@ -650,7 +650,7 @@ selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<
 Keeps only the last item of each group
 
 ```ts
-selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
+selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectMaxX
@@ -658,7 +658,7 @@ selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T
 keeps only the datum with the largest x value per group
 
 ```ts
-selectMaxX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
+selectMaxX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectMaxY
@@ -666,7 +666,7 @@ selectMaxX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T
 keeps only the datum with the largest y value per group
 
 ```ts
-selectMaxY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
+selectMaxY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectMinX
@@ -674,7 +674,7 @@ selectMaxY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T
 keeps only the datum with the smallest x value per group
 
 ```ts
-selectMinX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
+selectMinX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectMinY
@@ -682,7 +682,7 @@ selectMinX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T
 keeps only the datum with the smallest y value per group
 
 ```ts
-selectMinY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
+selectMinY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## shiftX
@@ -690,7 +690,7 @@ selectMinY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T
 shifts the x channel values by a fixed amount or time interval
 
 ```ts
-shiftX<T extends object = DataRecord>({ data, ...channels }: TransformArg<T>, shiftBy: string | number | RequireAtLeastOne<ShiftXOptions>): TransformArg<T>
+shiftX<T extends object = DataRecord>({ data, ...channels }: TransformArg<T>, shiftBy: string | number | RequireAtLeastOne<ShiftXOptions>): TransformArg<CopiedRow<T>>
 ```
 
 ### ShiftXOptions
@@ -708,7 +708,7 @@ type ShiftXOptions = {
 shifts the y channel values by a fixed amount or time interval
 
 ```ts
-shiftY<T extends object = DataRecord>({ data, ...channels }: TransformArg<T>, shiftBy: string | number | RequireAtLeastOne<ShiftYOptions>): TransformArg<T>
+shiftY<T extends object = DataRecord>({ data, ...channels }: TransformArg<T>, shiftBy: string | number | RequireAtLeastOne<ShiftYOptions>): TransformArg<CopiedRow<T>>
 ```
 
 ### ShiftYOptions
@@ -821,7 +821,7 @@ stackMosaicY<T>(args: Parameters<typeof stackMosaic<T>>[0], opts?: Parameters<ty
 applies a sliding window reducer to the x channel
 
 ```ts
-windowX<T extends object = DataRecord>(args: TransformArg<T>, options: WindowOptions): TransformArg<T>
+windowX<T extends object = DataRecord>(args: TransformArg<T>, options: WindowOptions): TransformArg<CopiedRow<T>>
 ```
 
 ### WindowOptions
@@ -847,22 +847,12 @@ Uses: [ReducerName](/api/transforms#ReducerName)
 applies a sliding window reducer to the y channel
 
 ```ts
-windowY<T extends object = DataRecord>(args: TransformArg<T>, options: WindowOptions): TransformArg<T>
+windowY<T extends object = DataRecord>(args: TransformArg<T>, options: WindowOptions): TransformArg<CopiedRow<T>>
 ```
 
 Options: [WindowOptions](/api/transforms#WindowOptions)
 
 ## Type details
-
-### MappedRow
-
-mapped rows keep their type, while raw values such as numbers are turned into records
-
-```ts
-export type MappedRow<T> = T extends object
-  ? T
-  : DataRecord;
-```
 
 ### GenericMarkOptions
 
@@ -925,11 +915,12 @@ export type ConstantAccessor<
 
 ### TransformArg
 
-the input argument to a data transform: data array plus channel mappings and mark props
+the input argument to a data transform: data array plus channel mappings and mark props.
+The row type is inferred from `data` only, not from the parameters of callbacks.
 
 ```ts
-export type TransformArg<T> = Channels<T> &
-  BaseMarkProps<T> & {
+export type TransformArg<T> = Channels<NoInfer<T>> &
+  BaseMarkProps<NoInfer<T>> & {
     data: T[];
   };
 ```

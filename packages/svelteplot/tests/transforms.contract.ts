@@ -25,6 +25,7 @@ type RowAlias = { date: Date; price: number; kind: string };
 declare const data: Row[];
 declare const aliasData: RowAlias[];
 declare const anyData: any;
+declare const tuples: [number, number][];
 
 const isRow = expectType<Row>();
 const isRows = expectType<Row[]>();
@@ -60,6 +61,8 @@ isRecords(t.groupY({ data, y: (d) => isRow(d) }, { x: 'count' }).data);
 isRecords(t.groupZ({ data, z: (d) => isRow(d) }, { x: 'mean' }).data);
 isRecords(t.densityX({ data, x: (d) => isRow(d) }, {}).data);
 isRecords(t.mapX({ data: [1, 2, 3], x: (d) => d }, 'cumsum').data);
+isRecords(t.shiftX({ data: tuples, x: (d) => d[0] }, 1).data);
+isRecords(t.windowY({ data: tuples, y: (d) => d[1] }, { k: 3 }).data);
 isRecords(t.bollingerY({ data, y: (d) => isRow(d) }).data);
 
 // `sort` takes accessors and comparators
