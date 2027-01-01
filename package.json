@@ -1,6 +1,6 @@
 {
     "name": "svelteplot-docs",
-    "version": "0.14.2",
+    "version": "0.15.0",
     "private": true,
     "description": "SveltePlot documentation site",
     "homepage": "https://svelteplot.dev",
