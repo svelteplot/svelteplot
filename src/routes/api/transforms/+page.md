@@ -612,29 +612,7 @@ selects one datum per group based on the given criteria; use "first"/"last"
 for positional selection, or `{channel: "min"/"max"}` for value-based selection
 
 ```ts
-select<T extends object = DataRecord>(args: TransformArg<T>, options: SelectOptions): TransformArg<CopiedRow<T>>
-```
-
-### SelectOptions
-
-```ts
-type SelectOptions =
-  | 'first'
-  | 'last'
-  | AtLeastOne<{
-      [k in ChannelName]: 'min' | 'max';
-    }>;
-```
-
-### AtLeastOne
-
-```ts
-type AtLeastOne<
-  T,
-  U = {
-    [K in keyof T]: Pick<T, K>;
-  }
-> = Partial<T> & U[keyof U];
+select<T extends object = DataRecord, Options extends SelectOptions = SelectOptions>(args: TransformArg<T>, options: Options): TransformArg<SelectedRow<T, Options>>
 ```
 
 ## selectFirst
@@ -642,7 +620,7 @@ type AtLeastOne<
 Keeps only the first item of each group
 
 ```ts
-selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
+selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
 ```
 
 ## selectLast
@@ -650,7 +628,7 @@ selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<
 Keeps only the last item of each group
 
 ```ts
-selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
+selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
 ```
 
 ## selectMaxX

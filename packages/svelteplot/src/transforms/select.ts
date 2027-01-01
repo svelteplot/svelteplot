@@ -13,14 +13,17 @@ type SelectOptions =
 
 // let o: SelectOptions = { x: 'min'};
 
+/** positional selection returns the original rows, while min/max selection copies them */
+type SelectedRow<T, Options> = Options extends string ? T : CopiedRow<T>;
+
 /**
  * selects one datum per group based on the given criteria; use "first"/"last"
  * for positional selection, or `{channel: "min"/"max"}` for value-based selection
  */
-export function select<T extends object = DataRecord>(
-    args: TransformArg<T>,
-    options: SelectOptions
-): TransformArg<CopiedRow<T>> {
+export function select<
+    T extends object = DataRecord,
+    Options extends SelectOptions = SelectOptions
+>(args: TransformArg<T>, options: Options): TransformArg<SelectedRow<T, Options>> {
     const { data, ...channels } = args as unknown as TransformArg<DataRecord>;
     const newData: DataRecord[] = [];
     groupFacetsAndZ(data, channels, (items) => {
@@ -50,24 +53,20 @@ export function select<T extends object = DataRecord>(
             newData.push(selected!);
         }
     });
-    return { data: newData, ...channels } as unknown as TransformArg<CopiedRow<T>>;
+    return { data: newData, ...channels } as unknown as TransformArg<SelectedRow<T, Options>>;
 }
 
 /**
  * Keeps only the first item of each group
  */
-export function selectFirst<T extends object = DataRecord>(
-    args: TransformArg<T>
-): TransformArg<CopiedRow<T>> {
+export function selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
     return select(args, 'first');
 }
 
 /**
  * Keeps only the last item of each group
  */
-export function selectLast<T extends object = DataRecord>(
-    args: TransformArg<T>
-): TransformArg<CopiedRow<T>> {
+export function selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T> {
     return select(args, 'last');
 }
 
