@@ -54,7 +54,7 @@
                     <a
                         animate:flip
                         href={resolve(
-                            page.replace('./', './examples/').replace('.svelte', '') as any
+                            page.replace('./', '/examples/').replace('.svelte', '') as any
                         )}
                         ><div>
                             {#if exampleImages[imageKey]}
