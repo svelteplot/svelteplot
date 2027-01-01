@@ -38,6 +38,12 @@ describe('numericTickFormat', () => {
         ]);
     });
 
+    it('keeps the precision of larger values next to tiny ones', () => {
+        expect(labels([1e-13, 2e-13, 1.5])).toEqual(['0.0000000000001', '0.0000000000002', '1.5']);
+        expect(labels([1e-13, 2e-13, 1234.567])[2]).toBe('1,234.567');
+        expect(labels([1e-15, 2e-15, 0.25], { style: 'percent' })[2]).toBe('25%');
+    });
+
     it('adds digits if percent labels would repeat', () => {
         expect(labels([0.01, 0.015, 0.02], { style: 'percent' })).toEqual(['1%', '1.5%', '2%']);
     });

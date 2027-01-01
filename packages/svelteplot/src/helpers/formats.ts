@@ -52,8 +52,12 @@ export function numericTickFormat(
     }
 
     // Significant digits also work for values too small for 12 fractional digits.
+    // Start with enough digits to keep the default precision of the largest value.
+    const largest = Math.max(...values.map(Math.abs)) * (options.style === 'percent' ? 100 : 1);
+    const fractionDigits = defaultFormat.resolvedOptions().maximumFractionDigits ?? 0;
+    const minDigits = Math.floor(Math.log10(largest)) + 1 + fractionDigits;
     let format = defaultFormat;
-    for (let digits = 1; digits <= 21; digits++) {
+    for (let digits = Math.min(21, Math.max(1, minDigits)); digits <= 21; digits++) {
         format = new Intl.NumberFormat(locale, { ...options, maximumSignificantDigits: digits });
         if (isDistinct(format)) break;
     }
