@@ -6,8 +6,6 @@
     interface LinkMarkProps extends BaseMarkProps<Datum>, MarkerOptions {
         /** the input data array; each element becomes one link */
         data?: Datum[];
-        /** sort order for data points before rendering */
-        sort?: ConstantAccessor<RawValue, Datum> | { channel: 'stroke' | 'fill' };
         /**
          * the x1 channel accessor for the start of the link
          */
@@ -55,7 +53,6 @@
         ChannelAccessor,
         CurveName,
         MarkerOptions,
-        RawValue,
         ScaledDataRecord
     } from '../types/index.js';
     import { resolveChannel, resolveProp, resolveStyles } from '../helpers/resolve.js';

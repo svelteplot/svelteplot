@@ -3,7 +3,8 @@
     stacked vertically if just the y channel is defined.
 -->
 <script lang="ts" generics="Datum extends DataRow">
-    interface AreaYMarkProps extends BaseMarkProps<Datum>, LinkableMarkProps<Datum> {
+    interface AreaYMarkProps
+        extends Omit<BaseMarkProps<Datum>, 'sort'>, LinkableMarkProps<Datum> {
         /** the input data array; each element becomes one point in the area */
         data?: Datum[];
         /** the horizontal position channel */
@@ -20,7 +21,7 @@
         curve?: CurveName | CurveFactory;
         /** the tension parameter for cardinal or Catmull-Rom curve interpolation */
         tension?: number;
-        /** controls the order of data points before rendering */
+        /** controls the order of the areas; unlike in other marks, comparator functions are not supported */
         sort?: ConstantAccessor<RawValue, Datum> | { channel: 'stroke' | 'fill' };
         /** options for stacking area data values */
         stack?: Partial<StackOptions>;

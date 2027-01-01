@@ -1,4 +1,4 @@
-import type { DataRecord } from '../types/index.js';
+import type { DataRecord, TransformArg } from '../types/index.js';
 import type { ScaledChannelName } from '../types/index.js';
 
 type RenameChannelsOptions = Partial<Record<ScaledChannelName, ScaledChannelName>>;
@@ -14,6 +14,14 @@ export const RENAME = Symbol('renamed');
 /**
  * renames a channel without modifying the data
  */
+export function renameChannels<T>(
+    args: TransformArg<T>,
+    options: RenameChannelsOptions
+): TransformArg<T>;
+export function renameChannels<T extends DataRecord, C extends TransformLike<T>>(
+    args: C,
+    options: RenameChannelsOptions
+): C;
 export function renameChannels<T extends DataRecord, C extends TransformLike<T>>(
     { data, ...channels }: C,
     options: RenameChannelsOptions
@@ -60,6 +68,14 @@ export function renameChannelsAndData<T extends DataRecord, C extends TransformL
  * copies a channel's accessor to multiple target channels, then removes
  * the source channel
  */
+export function replaceChannels<T>(
+    args: TransformArg<T>,
+    options: ReplaceChannelsOptions
+): TransformArg<T>;
+export function replaceChannels<T extends DataRecord, C extends TransformLike<T>>(
+    args: C,
+    options: ReplaceChannelsOptions
+): C;
 export function replaceChannels<T extends DataRecord, C extends TransformLike<T>>(
     { data, ...channels }: C,
     options: ReplaceChannelsOptions

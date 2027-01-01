@@ -2,7 +2,7 @@
     @component 
     For showing images positioned at x/y coordinates
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface ImageMarkProps extends BaseMarkProps<Datum>, LinkableMarkProps<Datum> {
         /** the input data array; each element becomes one image */
         data: Datum[];

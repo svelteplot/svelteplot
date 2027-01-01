@@ -1,4 +1,4 @@
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     import type {
         ScaledDataRecord,
         UsedScales,

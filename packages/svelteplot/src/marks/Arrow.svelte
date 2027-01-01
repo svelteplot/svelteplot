@@ -5,10 +5,6 @@
     interface ArrowMarkProps extends Omit<BaseMarkProps<Datum>, 'fill' | 'fillOpacity'> {
         /** the input data array; each element becomes one arrow */
         data: Datum[];
-        /** controls the order of data before rendering */
-        sort?:
-            | ConstantAccessor<RawValue>
-            | { channel: 'stroke' | 'fill' | 'x1' | 'y1' | 'x2' | 'y2' };
         /** the starting horizontal position channel */
         x1: ChannelAccessor<Datum>;
         /** the starting vertical position channel */

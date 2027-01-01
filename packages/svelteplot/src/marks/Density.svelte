@@ -20,7 +20,7 @@
 
     Supports faceting via `fx`/`fy`.
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface DensityMarkProps {
         /** Input data — an array of records with x/y positions. */
         data?: Datum[] | null;

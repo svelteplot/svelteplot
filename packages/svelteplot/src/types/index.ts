@@ -65,8 +65,11 @@ export type ConstantAccessor<K, T = Record<string | symbol, RawValue>> =
     | null
     | undefined;
 
-/** the input argument to a data transform: data array plus channel mappings and mark props */
-export type TransformArg<T> = Channels<T> & BaseMarkProps<T> & { data: T[] };
+/**
+ * the input argument to a data transform: data array plus channel mappings and mark props.
+ * The row type is inferred from `data` only, not from the parameters of callbacks.
+ */
+export type TransformArg<T> = Channels<NoInfer<T>> & BaseMarkProps<NoInfer<T>> & { data: T[] };
 /** the input argument to a map transform: data array plus channel mappings */
 export type MapArg<T> = Channels<T> & { data: T[] };
 

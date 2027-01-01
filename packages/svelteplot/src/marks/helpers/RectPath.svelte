@@ -1,7 +1,7 @@
 <!-- @component
 Helper component for rendering rectangular marks in SVG
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface RectPathProps {
         datum: ScaledDataRecord<Datum>;
         class: string | null;

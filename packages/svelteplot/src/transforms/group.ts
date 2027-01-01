@@ -1,18 +1,15 @@
 import { groupFacetsAndZ } from '../helpers/group.js';
 import { isValid, testFilter } from '../helpers/index.js';
-import { reduceOutputs, type ReducerName } from '../helpers/reduce.js';
+import { reduceOutputs, type OutputReducers } from '../helpers/reduce.js';
 import { resolveChannel } from '../helpers/resolve.js';
-import type { DataRecord, DataRow, RawValue, TransformArg } from '../types/index.js';
+import type { DataRecord, TransformArg } from '../types/index.js';
 import { groups as d3Groups, type ThresholdCountGenerator } from 'd3-array';
 import { omit } from '../helpers/index.js';
 import { maybeInterval } from '../helpers/autoTicks.js';
 
 type NamedThresholdsGenerator = 'auto' | 'scott' | 'sturges' | 'freedman-diaconis';
 
-type ReducerFunc = (group: DataRow[]) => RawValue;
-type ReducerOption = ReducerName | ReducerFunc;
-
-type GroupBaseOptions = {
+type GroupBaseOptions<T = DataRecord> = {
     domain?: [number, number];
     thresholds?: NamedThresholdsGenerator | number | number[] | ThresholdCountGenerator;
     interval?: number | string;
@@ -21,46 +18,36 @@ type GroupBaseOptions = {
     /**
      * copy properties from the first element of each group
      */
-    copy?: string[];
+    copy?: (keyof T)[];
 };
 
-type AdditionalOutputChannels = Partial<{
-    fill: ReducerOption;
-    stroke: ReducerOption;
-    r: ReducerOption;
-    opacity: ReducerOption;
-    fillOpacity: ReducerOption;
-    strokeOpacity: ReducerOption;
-}>;
+type AdditionalOutputChannels<T = DataRecord, Input = Record<string, unknown>> = OutputReducers<
+    T,
+    'fill' | 'stroke' | 'r' | 'opacity' | 'fillOpacity' | 'strokeOpacity',
+    Input
+>;
 
-type GroupXOptions = GroupBaseOptions &
-    AdditionalOutputChannels &
-    Partial<{
-        y: ReducerOption;
-        y1: ReducerOption;
-        y2: ReducerOption;
-        xPropName: string;
-    }>;
+type GroupXOptions<T = DataRecord, Input = Record<string, unknown>> = GroupBaseOptions<T> &
+    AdditionalOutputChannels<T, Input> &
+    OutputReducers<T, 'y' | 'y1' | 'y2', Input> & { xPropName?: string };
 
-type GroupYOptions = GroupBaseOptions &
-    AdditionalOutputChannels &
-    Partial<{
-        x: ReducerOption;
-        x1: ReducerOption;
-        x2: ReducerOption;
-        yPropName: string;
-    }>;
+type GroupYOptions<T = DataRecord, Input = Record<string, unknown>> = GroupBaseOptions<T> &
+    AdditionalOutputChannels<T, Input> &
+    OutputReducers<T, 'x' | 'x1' | 'x2', Input> & { yPropName?: string };
 
-type GroupZOptions = GroupXOptions | GroupYOptions;
+type GroupZOptions<T = DataRecord, Input = Record<string, unknown>> =
+    | GroupXOptions<T, Input>
+    | GroupYOptions<T, Input>;
 
 /**
  * groups the dataset by x and y channel and optionally reduces the group items
  * to output channels fill, stroke, r, opacity, fillOpacity, or strokeOpacity
  */
-export function group(
-    { data, ...channels }: TransformArg<DataRecord>,
-    options: GroupXOptions = {}
-) {
+export function group<T extends object = DataRecord, Input = Record<string, unknown>>(
+    args: TransformArg<T> & Input,
+    options: GroupXOptions<T, Input> = {}
+): TransformArg<DataRecord> {
+    const { data, ...channels } = args as unknown as TransformArg<DataRecord>;
     if (channels.x == null || channels.y == null)
         throw new Error('you must provide an x and y channel to group on');
     // group by x or y
@@ -81,7 +68,7 @@ export function group(
             const baseRecord: DataRecord = { [xChannel]: xGroupKey, [yChannel]: yGroupKey }; // dim === 'z' ? {} : { [`__${dim}`]: groupKey };
             // copy properties from first item of each group
             options.copy?.forEach((prop) => {
-                baseRecord[prop] = (items as DataRecord[])[0][prop];
+                baseRecord[prop as string] = (items as DataRecord[])[0][prop as string];
             });
             const newGroupChannels = groupFacetsAndZ(
                 items as DataRecord[],
@@ -109,16 +96,22 @@ export function group(
  * groups the dataset by the x channel and optionally reduces the group items
  * to output channels y, y1, y2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
  */
-export function groupX(input: TransformArg<DataRecord>, options: GroupXOptions = {}) {
-    return groupXYZ('x', input, options);
+export function groupX<T extends object = DataRecord, Input = Record<string, unknown>>(
+    input: TransformArg<T> & Input,
+    options: GroupXOptions<T, Input> = {}
+): TransformArg<DataRecord> {
+    return groupXYZ('x', input as any, options as any);
 }
 
 /**
  * groups the dataset by the y channel and optionally reduces the group items
  * to output channels x, x1, x2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
  */
-export function groupY(input: TransformArg<DataRecord>, options: GroupYOptions = {}) {
-    return groupXYZ('y', input, options);
+export function groupY<T extends object = DataRecord, Input = Record<string, unknown>>(
+    input: TransformArg<T> & Input,
+    options: GroupYOptions<T, Input> = {}
+): TransformArg<DataRecord> {
+    return groupXYZ('y', input as any, options as any);
 }
 
 /**
@@ -126,8 +119,11 @@ export function groupY(input: TransformArg<DataRecord>, options: GroupYOptions =
  * to output channels x, x1, x2, y, y1, y2, fill, stroke, r, opacity, fillOpacity,
  * or strokeOpacity
  */
-export function groupZ(input: TransformArg<DataRecord>, options: GroupZOptions = {}) {
-    return groupXYZ('z', input, options);
+export function groupZ<T extends object = DataRecord, Input = Record<string, unknown>>(
+    input: TransformArg<T> & Input,
+    options: GroupZOptions<T, Input> = {}
+): TransformArg<DataRecord> {
+    return groupXYZ('z', input as any, options as any);
 }
 
 const groupDimRaw = Symbol('groupDimRaw');

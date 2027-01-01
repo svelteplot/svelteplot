@@ -85,6 +85,10 @@ import type { ScaledChannelName } from './channel.js';
 import type { ScaleName } from './scale.js';
 import type { DodgeXOptions, DodgeYOptions } from 'svelteplot/transforms/dodge.js';
 
+type BivariantCallback<TArgs extends unknown[], TResult> = {
+    bivarianceHack(...args: TArgs): TResult;
+}['bivarianceHack'];
+
 type MarkEventHandler<TDatum, TTarget extends EventTarget = EventTarget> = (
     event: Event & { currentTarget: TTarget },
     datum: TDatum,
@@ -137,8 +141,10 @@ export type BaseMarkProps<T = DataRecord> = Partial<{
     /** how to sort the mark data before rendering; can be a channel name string, an accessor, a comparator, or an object with channel and order */
     sort:
         | string
-        | ConstantAccessor<RawValue, T>
-        | ((a: RawValue, b: RawValue) => number)
+        // an accessor with one parameter, or a comparator with two; they share one signature
+        // so that TypeScript can infer the parameter types
+        | BivariantCallback<[a: T, b: T], RawValue>
+        | RawValue
         | {
               /** sort data using an already defined channel */
               channel: string;

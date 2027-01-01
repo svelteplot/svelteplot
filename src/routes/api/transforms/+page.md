@@ -13,13 +13,16 @@ Jump to transforms: [bin](/api/transforms#bin), [binX](/api/transforms#binX), [b
 for binning in x and y dimension simultaneously
 
 ```ts
-bin({ data, ...channels }: TransformArg<DataRecord>, options: BinOptions): TransformArg<DataRecord>
+bin<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: BinOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### BinOptions
 
 ```ts
-type BinOptions = BinBaseOptions & AdditionalOutputChannels;
+type BinOptions<
+  T = DataRecord,
+  Input = Record<string, unknown>
+> = BinBaseOptions & AdditionalOutputChannels<T, Input>;
 ```
 
 ### BinBaseOptions
@@ -41,21 +44,48 @@ type BinOptions = BinBaseOptions & AdditionalOutputChannels;
 
 ### AdditionalOutputChannels
 
-| Prop            | Type          | Description |
-| --------------- | ------------- | ----------- |
-| `fill`          | ReducerOption |             |
-| `stroke`        | ReducerOption |             |
-| `r`             | ReducerOption |             |
-| `opacity`       | ReducerOption |             |
-| `fillOpacity`   | ReducerOption |             |
-| `strokeOpacity` | ReducerOption |             |
+```ts
+type AdditionalOutputChannels<
+  T = DataRecord,
+  Input = Record<string, unknown>
+> = OutputReducers<
+  T,
+  | 'fill'
+  | 'stroke'
+  | 'r'
+  | 'opacity'
+  | 'fillOpacity'
+  | 'strokeOpacity',
+  Input
+>;
+```
 
-### ReducerOption
+### OutputReducers
+
+maps output channel names to their reducers
 
 ```ts
-type ReducerOption =
+export type OutputReducers<
+  T,
+  O extends string,
+  Input = Record<string, unknown>
+> = {
+  [Channel in O]?: OutputReducer<T, Channel, Input>;
+};
+```
+
+### OutputReducer
+
+a reducer name, or a function that reduces the grouped rows or channel values
+
+```ts
+export type OutputReducer<
+  T,
+  O extends string,
+  Input = Record<string, unknown>
+> =
   | ReducerName
-  | ((group: DataRecord[]) => RawValue);
+  | ((group: ReducerInput<T, O, Input>) => RawValue);
 ```
 
 ### ReducerName
@@ -93,44 +123,42 @@ export type ReducerPercentile =
 Bins on x. Also groups on y and the first channel of z, fill, or stroke, if any.
 
 ```ts
-binX({ data, ...channels }: TransformArg<DataRecord>, options: BinXOptions): TransformArg<DataRecord>
+binX<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: BinXOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### BinXOptions
 
 ```ts
-export type BinXOptions = BinBaseOptions &
-  AdditionalOutputChannels &
-  Partial<{
-    y: ReducerOption;
-    y1: ReducerOption;
-    y2: ReducerOption;
-  }>;
+export type BinXOptions<
+  T = DataRecord,
+  Input = Record<string, unknown>
+> = BinBaseOptions &
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'y' | 'y1' | 'y2', Input>;
 ```
 
-Uses: [BinBaseOptions](/api/transforms#BinBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [ReducerOption](/api/transforms#ReducerOption)
+Uses: [BinBaseOptions](/api/transforms#BinBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [OutputReducers](/api/transforms#OutputReducers)
 
 ## binY
 
 Bins on y. Also groups on y and the first channel of z, fill, or stroke, if any.
 
 ```ts
-binY({ data, ...channels }: TransformArg<DataRecord>, options: BinYOptions): TransformArg<DataRecord>
+binY<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: BinYOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### BinYOptions
 
 ```ts
-export type BinYOptions = BinBaseOptions &
-  AdditionalOutputChannels &
-  Partial<{
-    x: ReducerOption;
-    x1: ReducerOption;
-    x2: ReducerOption;
-  }>;
+export type BinYOptions<
+  T = DataRecord,
+  Input = Record<string, unknown>
+> = BinBaseOptions &
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'x' | 'x1' | 'x2', Input>;
 ```
 
-Uses: [BinBaseOptions](/api/transforms#BinBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [ReducerOption](/api/transforms#ReducerOption)
+Uses: [BinBaseOptions](/api/transforms#BinBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [OutputReducers](/api/transforms#OutputReducers)
 
 ## bollingerX
 
@@ -138,7 +166,7 @@ computes Bollinger bands for the x channel, producing x1 (lower), x (mean),
 and x2 (upper) channels
 
 ```ts
-bollingerX<T>(args: TransformArg<T>, options: BollingerOptions): TransformArg<T>
+bollingerX<T>(args: TransformArg<T>, options: BollingerOptions): TransformArg<DataRecord>
 ```
 
 ### BollingerOptions
@@ -154,7 +182,7 @@ computes Bollinger bands for the y channel, producing y1 (lower), y (mean),
 and y2 (upper) channels
 
 ```ts
-bollingerY<T>(args: TransformArg<T>, options: BollingerOptions): TransformArg<T>
+bollingerY<T>(args: TransformArg<T>, options: BollingerOptions): TransformArg<DataRecord>
 ```
 
 Options: [BollingerOptions](/api/transforms#BollingerOptions)
@@ -180,7 +208,7 @@ One-dimensional kernel density estimation
 ```ts
 densityX<T>(args: TransformArg<T>, options: DensityOptions<T> & {
     channel?: 'y' | 'y1' | 'y2';
-}): TransformArg<T>
+}): TransformArg<DataRecord>
 ```
 
 ### DensityOptions
@@ -216,7 +244,7 @@ One-dimensional kernel density estimation
 ```ts
 densityY<T>(args: TransformArg<T>, options: DensityOptions<T> & {
     channel?: 'x' | 'x1' | 'x2';
-}): TransformArg<T>
+}): TransformArg<DataRecord>
 ```
 
 Options: [DensityOptions](/api/transforms#DensityOptions)
@@ -234,7 +262,7 @@ filter<T>({ data, ...channels }: TransformArg<T>): TransformArg<T>
 Maps one or more positional channels using specified mapping methods.
 
 ```ts
-map<T>(args: TransformArg<T>, options: MapOptions): void
+map<T>(args: TransformArg<T>, options: MapOptions): TransformArg<CopiedRow<T>>
 ```
 
 ### MapOptions
@@ -286,7 +314,7 @@ export type MapIndexFunction = (
 Maps the x channel values using the specified mapping method.
 
 ```ts
-mapX<T>(args: TransformArg<T>, mapper: MapMethod): void
+mapX<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<CopiedRow<T>>
 ```
 
 ## mapY
@@ -294,7 +322,7 @@ mapX<T>(args: TransformArg<T>, mapper: MapMethod): void
 Maps the y channel values using the specified mapping method.
 
 ```ts
-mapY<T>(args: TransformArg<T>, mapper: MapMethod): void
+mapY<T>(args: TransformArg<T>, mapper: MapMethod): TransformArg<CopiedRow<T>>
 ```
 
 ## normalizeX
@@ -384,23 +412,23 @@ groups the dataset by x and y channel and optionally reduces the group items
 to output channels fill, stroke, r, opacity, fillOpacity, or strokeOpacity
 
 ```ts
-group({ data, ...channels }: TransformArg<DataRecord>, options: GroupXOptions): void
+group<T extends object = DataRecord, Input = Record<string, unknown>>(args: TransformArg<T> & Input, options: GroupXOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### GroupXOptions
 
 ```ts
-type GroupXOptions = GroupBaseOptions &
-  AdditionalOutputChannels &
-  Partial<{
-    y: ReducerOption;
-    y1: ReducerOption;
-    y2: ReducerOption;
-    xPropName: string;
-  }>;
+type GroupXOptions<
+  T = DataRecord,
+  Input = Record<string, unknown>
+> = GroupBaseOptions<T> &
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'y' | 'y1' | 'y2', Input> & {
+    xPropName?: string;
+  };
 ```
 
-Uses: [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [ReducerOption](/api/transforms#ReducerOption)
+Uses: [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [OutputReducers](/api/transforms#OutputReducers)
 
 ### GroupBaseOptions
 
@@ -411,7 +439,7 @@ Uses: [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [Red
 | `interval?`   | number \| string                                                          |                                                      |
 | `cumulative?` | false \| 1 \| -1                                                          |                                                      |
 | `reverse?`    | boolean                                                                   |                                                      |
-| `copy?`       | string[]                                                                  | copy properties from the first element of each group |
+| `copy?`       | (keyof T)[]                                                               | copy properties from the first element of each group |
 
 Uses: [NamedThresholdsGenerator](/api/transforms#NamedThresholdsGenerator)
 
@@ -421,7 +449,7 @@ groups the dataset by the x channel and optionally reduces the group items
 to output channels y, y1, y2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
 
 ```ts
-groupX(input: TransformArg<DataRecord>, options: GroupXOptions): void
+groupX<T extends object = DataRecord, Input = Record<string, unknown>>(input: TransformArg<T> & Input, options: GroupXOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 Options: [GroupXOptions](/api/transforms#GroupXOptions)
@@ -432,23 +460,23 @@ groups the dataset by the y channel and optionally reduces the group items
 to output channels x, x1, x2, fill, stroke, r, opacity, fillOpacity, or strokeOpacity
 
 ```ts
-groupY(input: TransformArg<DataRecord>, options: GroupYOptions): void
+groupY<T extends object = DataRecord, Input = Record<string, unknown>>(input: TransformArg<T> & Input, options: GroupYOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### GroupYOptions
 
 ```ts
-type GroupYOptions = GroupBaseOptions &
-  AdditionalOutputChannels &
-  Partial<{
-    x: ReducerOption;
-    x1: ReducerOption;
-    x2: ReducerOption;
-    yPropName: string;
-  }>;
+type GroupYOptions<
+  T = DataRecord,
+  Input = Record<string, unknown>
+> = GroupBaseOptions<T> &
+  AdditionalOutputChannels<T, Input> &
+  OutputReducers<T, 'x' | 'x1' | 'x2', Input> & {
+    yPropName?: string;
+  };
 ```
 
-Uses: [GroupBaseOptions](/api/transforms#GroupBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [ReducerOption](/api/transforms#ReducerOption)
+Uses: [GroupBaseOptions](/api/transforms#GroupBaseOptions), [AdditionalOutputChannels](/api/transforms#AdditionalOutputChannels), [OutputReducers](/api/transforms#OutputReducers)
 
 ## groupZ
 
@@ -457,13 +485,16 @@ to output channels x, x1, x2, y, y1, y2, fill, stroke, r, opacity, fillOpacity,
 or strokeOpacity
 
 ```ts
-groupZ(input: TransformArg<DataRecord>, options: GroupZOptions): void
+groupZ<T extends object = DataRecord, Input = Record<string, unknown>>(input: TransformArg<T> & Input, options: GroupZOptions<T, Input>): TransformArg<DataRecord>
 ```
 
 ### GroupZOptions
 
 ```ts
-type GroupZOptions = GroupXOptions | GroupYOptions;
+type GroupZOptions<
+  T = DataRecord,
+  Input = Record<string, unknown>
+> = GroupXOptions<T, Input> | GroupYOptions<T, Input>;
 ```
 
 Uses: [GroupXOptions](/api/transforms#GroupXOptions), [GroupYOptions](/api/transforms#GroupYOptions)
@@ -549,8 +580,6 @@ recordizeY({ data, ...channels }: TransformArgsRow<DataRow>, { withIndex }: unkn
 
 ## renameChannels
 
-renames a channel without modifying the data
-
 ```ts
 renameChannels<T extends DataRecord, C extends TransformLike<T>>({ data, ...channels }: C, options: RenameChannelsOptions): C
 ```
@@ -564,9 +593,6 @@ type RenameChannelsOptions = Partial<
 ```
 
 ## replaceChannels
-
-copies a channel's accessor to multiple target channels, then removes
-the source channel
 
 ```ts
 replaceChannels<T extends DataRecord, C extends TransformLike<T>>({ data, ...channels }: C, options: ReplaceChannelsOptions): C
@@ -586,29 +612,7 @@ selects one datum per group based on the given criteria; use "first"/"last"
 for positional selection, or `{channel: "min"/"max"}` for value-based selection
 
 ```ts
-select({ data, ...channels }: TransformArg<DataRecord>, options: SelectOptions): void
-```
-
-### SelectOptions
-
-```ts
-type SelectOptions =
-  | 'first'
-  | 'last'
-  | AtLeastOne<{
-      [k in ChannelName]: 'min' | 'max';
-    }>;
-```
-
-### AtLeastOne
-
-```ts
-type AtLeastOne<
-  T,
-  U = {
-    [K in keyof T]: Pick<T, K>;
-  }
-> = Partial<T> & U[keyof U];
+select<T extends object = DataRecord, Options extends SelectOptions = SelectOptions>(args: TransformArg<T>, options: Options): TransformArg<SelectedRow<T, Options>>
 ```
 
 ## selectFirst
@@ -616,7 +620,7 @@ type AtLeastOne<
 Keeps only the first item of each group
 
 ```ts
-selectFirst(args: TransformArg<DataRecord>): void
+selectFirst<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
 ```
 
 ## selectLast
@@ -624,7 +628,7 @@ selectFirst(args: TransformArg<DataRecord>): void
 Keeps only the last item of each group
 
 ```ts
-selectLast(args: TransformArg<DataRecord>): void
+selectLast<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<T>
 ```
 
 ## selectMaxX
@@ -632,7 +636,7 @@ selectLast(args: TransformArg<DataRecord>): void
 keeps only the datum with the largest x value per group
 
 ```ts
-selectMaxX(args: TransformArg<DataRecord>): void
+selectMaxX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectMaxY
@@ -640,7 +644,7 @@ selectMaxX(args: TransformArg<DataRecord>): void
 keeps only the datum with the largest y value per group
 
 ```ts
-selectMaxY(args: TransformArg<DataRecord>): void
+selectMaxY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectMinX
@@ -648,7 +652,7 @@ selectMaxY(args: TransformArg<DataRecord>): void
 keeps only the datum with the smallest x value per group
 
 ```ts
-selectMinX(args: TransformArg<DataRecord>): void
+selectMinX<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## selectMinY
@@ -656,7 +660,7 @@ selectMinX(args: TransformArg<DataRecord>): void
 keeps only the datum with the smallest y value per group
 
 ```ts
-selectMinY(args: TransformArg<DataRecord>): void
+selectMinY<T extends object = DataRecord>(args: TransformArg<T>): TransformArg<CopiedRow<T>>
 ```
 
 ## shiftX
@@ -664,7 +668,7 @@ selectMinY(args: TransformArg<DataRecord>): void
 shifts the x channel values by a fixed amount or time interval
 
 ```ts
-shiftX({ data, ...channels }: TransformArg<DataRecord>, shiftBy: string | number | RequireAtLeastOne<ShiftXOptions>): TransformArg<DataRecord>
+shiftX<T extends object = DataRecord>({ data, ...channels }: TransformArg<T>, shiftBy: string | number | RequireAtLeastOne<ShiftXOptions>): TransformArg<CopiedRow<T>>
 ```
 
 ### ShiftXOptions
@@ -682,7 +686,7 @@ type ShiftXOptions = {
 shifts the y channel values by a fixed amount or time interval
 
 ```ts
-shiftY({ data, ...channels }: TransformArg<DataRecord>, shiftBy: string | number | RequireAtLeastOne<ShiftYOptions>): TransformArg<DataRecord>
+shiftY<T extends object = DataRecord>({ data, ...channels }: TransformArg<T>, shiftBy: string | number | RequireAtLeastOne<ShiftYOptions>): TransformArg<CopiedRow<T>>
 ```
 
 ### ShiftYOptions
@@ -697,9 +701,6 @@ type ShiftYOptions = {
 
 ## sort
 
-sorts the data according to the sort channel option; supports channel
-accessors, comparator functions, and `{channel, order}` objects
-
 ```ts
 sort<T, C extends TransformLike<T> = TransformLike<T>>({ data, ...channels }: C, options: {
     reverse?: boolean;
@@ -711,9 +712,9 @@ sort<T, C extends TransformLike<T> = TransformLike<T>>({ data, ...channels }: C,
 shuffles the data row order
 
 ```ts
-shuffle({ data, ...channels }: TransformLike, options: {
+shuffle<T>({ data, ...channels }: TransformArg<T>, options: {
     seed?: number;
-}): TransformLike
+}): TransformArg<T>
 ```
 
 ## reverse
@@ -721,7 +722,7 @@ shuffle({ data, ...channels }: TransformLike, options: {
 reverses the data row order
 
 ```ts
-reverse({ data, ...channels }: TransformLike): TransformLike
+reverse<T>({ data, ...channels }: TransformArg<T>): TransformArg<T>
 ```
 
 ## stackX
@@ -798,7 +799,7 @@ stackMosaicY<T>(args: Parameters<typeof stackMosaic<T>>[0], opts?: Parameters<ty
 applies a sliding window reducer to the x channel
 
 ```ts
-windowX(args: TransformArg<DataRecord>, options: WindowOptions): void
+windowX<T extends object = DataRecord>(args: TransformArg<T>, options: WindowOptions): TransformArg<CopiedRow<T>>
 ```
 
 ### WindowOptions
@@ -824,7 +825,7 @@ Uses: [ReducerName](/api/transforms#ReducerName)
 applies a sliding window reducer to the y channel
 
 ```ts
-windowY(args: TransformArg<DataRecord>, options: WindowOptions): void
+windowY<T extends object = DataRecord>(args: TransformArg<T>, options: WindowOptions): TransformArg<CopiedRow<T>>
 ```
 
 Options: [WindowOptions](/api/transforms#WindowOptions)
@@ -892,11 +893,12 @@ export type ConstantAccessor<
 
 ### TransformArg
 
-the input argument to a data transform: data array plus channel mappings and mark props
+the input argument to a data transform: data array plus channel mappings and mark props.
+The row type is inferred from `data` only, not from the parameters of callbacks.
 
 ```ts
-export type TransformArg<T> = Channels<T> &
-  BaseMarkProps<T> & {
+export type TransformArg<T> = Channels<NoInfer<T>> &
+  BaseMarkProps<NoInfer<T>> & {
     data: T[];
   };
 ```

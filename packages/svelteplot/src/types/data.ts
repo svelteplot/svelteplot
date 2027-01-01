@@ -40,3 +40,13 @@ export type DataRow<T = Record<string | symbol, RawValue>> =
     | RawValue
     | [number, number]
     | null;
+
+/**
+ * a row after a transform has copied it to add values: records keep their type, while arrays
+ * and raw values such as numbers and dates turn into plain records
+ */
+export type CopiedRow<T> = T extends readonly unknown[] | Date
+    ? DataRecord
+    : T extends object
+      ? T
+      : DataRecord;

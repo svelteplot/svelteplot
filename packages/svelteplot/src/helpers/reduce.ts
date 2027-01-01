@@ -1,4 +1,4 @@
-import type { ChannelName, Channels, DataRecord, DataRow } from '../types/index.js';
+import type { ChannelName, Channels, DataRecord, DataRow, RawValue } from '../types/index.js';
 import { min, max, mode, sum, mean, median, variance, deviation, quantile } from 'd3-array';
 import { resolveChannel } from './resolve.js';
 import { POSITION_CHANNELS } from './index.js';
@@ -8,6 +8,31 @@ import { ORIGINAL_NAME_KEYS } from 'svelteplot/constants.js';
 // with optional accessor params and may return undefined
 type ReducerFunc = (group: Iterable<any>, ...rest: any[]) => any;
 type ReducerOption = ReducerName | ReducerFunc;
+
+/**
+ * what a reducer function for output channel `O` receives: the channel's resolved values if
+ * the channel is mapped in the transform input `Input`, or the grouped rows if it isn't or
+ * is null. If that isn't known statically, either is possible.
+ */
+type ReducerInput<T, O extends string, Input> = string extends keyof Input
+    ? any[]
+    : O extends keyof Input
+      ? [Input[O]] extends [null | undefined]
+          ? T[]
+          : [Input[O]] extends [NonNullable<Input[O]>]
+            ? RawValue[]
+            : any[]
+      : T[];
+
+/** a reducer name, or a function that reduces the grouped rows or channel values */
+export type OutputReducer<T, O extends string, Input = Record<string, unknown>> =
+    | ReducerName
+    | ((group: ReducerInput<T, O, Input>) => RawValue);
+
+/** maps output channel names to their reducers */
+export type OutputReducers<T, O extends string, Input = Record<string, unknown>> = {
+    [Channel in O]?: OutputReducer<T, Channel, Input>;
+};
 
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 

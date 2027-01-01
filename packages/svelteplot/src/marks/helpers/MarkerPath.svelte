@@ -2,7 +2,7 @@
     @component
     Helper component for paths with markers and optional text along the path.
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     import Marker, { type MarkerShape } from './Marker.svelte';
     import { isSnippet, randomId } from '../../helpers/index.js';
     import { resolveProp } from '../../helpers/resolve.js';

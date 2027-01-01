@@ -2,7 +2,7 @@
 @component
 Helper component for rendering Arrow marks in canvas
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     interface ArrowCanvasProps {
         data: ScaledDataRecord<Datum>[];
         options: BaseMarkProps<Datum> & {

@@ -2,7 +2,7 @@
     @component
     The waffleX mark lets you create waffle charts by filling a rectangular area with small squares representing data values.
 -->
-<script lang="ts" generics="Datum extends DataRecord">
+<script lang="ts" generics="Datum extends Record<string | symbol, any>">
     import type {
         DataRecord,
         BaseMarkProps,

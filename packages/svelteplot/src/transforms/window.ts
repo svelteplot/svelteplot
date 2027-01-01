@@ -2,7 +2,7 @@ import { maybeInterval } from '../helpers/autoTicks.js';
 import { isValid } from '../helpers/index.js';
 import { mayberReducer, type ReducerName } from '../helpers/reduce.js';
 import { resolveChannel } from '../helpers/resolve.js';
-import type { DataRecord, ScaledChannelName, TransformArg } from '../types/index.js';
+import type { CopiedRow, DataRecord, ScaledChannelName, TransformArg } from '../types/index.js';
 import { groups as d3Groups } from 'd3-array';
 
 export type WindowAnchor = 'start' | 'middle' | 'end';
@@ -23,15 +23,21 @@ export type WindowOptions = {
 /**
  * applies a sliding window reducer to the x channel
  */
-export function windowX(args: TransformArg<DataRecord>, options: WindowOptions) {
-    return windowDim('x', args, options);
+export function windowX<T extends object = DataRecord>(
+    args: TransformArg<T>,
+    options: WindowOptions
+): TransformArg<CopiedRow<T>> {
+    return windowDim('x', args as any, options) as unknown as TransformArg<CopiedRow<T>>;
 }
 
 /**
  * applies a sliding window reducer to the y channel
  */
-export function windowY(args: TransformArg<DataRecord>, options: WindowOptions) {
-    return windowDim('y', args, options);
+export function windowY<T extends object = DataRecord>(
+    args: TransformArg<T>,
+    options: WindowOptions
+): TransformArg<CopiedRow<T>> {
+    return windowDim('y', args as any, options) as unknown as TransformArg<CopiedRow<T>>;
 }
 
 function windowDim(

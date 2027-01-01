@@ -1,8 +1,8 @@
-import type { ConstantAccessor, RawValue } from './index.js';
+import type { RawValue } from './index.js';
 
 /** a partial record of channel names to their accessor definitions */
 export type Channels<T = Record<string | symbol, RawValue>> = Partial<
-    Record<string | symbol, ChannelAccessor<T> | ConstantAccessor<RawValue, T>>
+    Record<string | symbol, ChannelAccessor<T>>
 >;
 
 type BivariantCallback<TArgs extends unknown[], TResult> = {
@@ -23,7 +23,8 @@ export type ChannelConstantObject = object & {
 
 /** constant channel values (non-accessor) */
 export type ChannelConstantValue =
-    | Exclude<RawValue, object>
+    | Exclude<RawValue, object | string>
+    | (string & {})
     | Date
     | ChannelConstantObject
     | null
