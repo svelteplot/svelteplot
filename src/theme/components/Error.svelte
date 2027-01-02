@@ -6,7 +6,7 @@
 </script>
 
 <div class="error">
-    <div class="code">{error.code || 404}</div>
+    <div class="code">{error.status ?? 404}</div>
     <div class="title">
         {error.message || 'Not Found'}
     </div>

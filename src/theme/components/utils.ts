@@ -1,4 +1,7 @@
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
+
+// The base path without a trailing slash, or an empty string if there is none
+const base = resolve('/').replace(/\/$/, '');
 
 function getPathFromBase(path: string): string {
     if (path === '/') return base || '/';

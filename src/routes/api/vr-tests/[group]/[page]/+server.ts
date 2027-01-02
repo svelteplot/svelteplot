@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import fs from 'fs/promises';
 import path from 'path';
@@ -59,5 +59,5 @@ export const POST: RequestHandler = async ({ params }) => {
         throw error(404, 'No latest snapshots found to approve');
     }
 
-    return json({ ok: true, group, page, copied, missing });
+    return Response.json({ ok: true, group, page, copied, missing });
 };

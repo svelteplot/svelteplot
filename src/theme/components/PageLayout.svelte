@@ -11,7 +11,6 @@
     import LastUpdate from './LastUpdate.svelte';
     import { anchors, pages, showHeader, sidebar } from './layout';
     import PageSwitcher from './PageSwitcher.svelte';
-    import { resolve } from '$app/paths';
     import ActionButton from './ActionButton.svelte';
 
     const routeId = $derived(page.route.id);
@@ -92,13 +91,10 @@
             {#if fm.links}
                 <div class="links">
                     {#if fm.links?.examples}
-                        <ActionButton
-                            small
-                            to={resolve(fm.links?.examples)}
-                            label="More examples" />
+                        <ActionButton small to={fm.links?.examples} label="More examples" />
                     {/if}
                     {#if fm.links?.api}
-                        <ActionButton small to={resolve(fm.links?.api)} label="API reference" />
+                        <ActionButton small to={fm.links?.api} label="API reference" />
                     {/if}
                 </div>
             {/if}

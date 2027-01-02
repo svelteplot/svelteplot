@@ -76,7 +76,7 @@
                 key: page
                     .replace(/^..\//, '')
                     .replace('.svelte', ''),
-                url: `/examples/${page.replace(/^..\//, './').replace('.svelte', '')}`
+                url: `examples/${page.replace(/^..\//, '').replace('.svelte', '')}`
             }))
     );
 
@@ -93,7 +93,7 @@
 </script>
 
 {#if subPages.length}
-    <a href={resolve('/examples')}>Examples</a>
+    <a href={resolve('examples')}>Examples</a>
 
     <h1>{clearName(page.params.group)}</h1>
     <p>

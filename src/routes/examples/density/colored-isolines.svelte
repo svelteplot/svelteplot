@@ -12,9 +12,11 @@
     import { Plot, Density } from 'svelteplot';
     import type { PenguinsRow } from '../types';
 
-    const { penguins } = $props<{
+    const {
+        penguins
+    }: {
         penguins: PenguinsRow[];
-    }>();
+    } = $props();
 </script>
 
 <Plot color={{ scheme: 'viridis', legend: true }}>

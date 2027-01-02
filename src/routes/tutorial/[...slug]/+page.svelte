@@ -1,5 +1,10 @@
+<script module lang="ts">
+    // the tutorial fills the whole window, without the docs page layout
+    export const frontmatter = { layout: false };
+</script>
+
 <script lang="ts">
-    import { browser } from '$app/environment';
+    import { browser } from '$app/env';
     import { afterNavigate, goto } from '$app/navigation';
     import { resolve } from '$app/paths';
     import { SplitPane } from '@rich_harris/svelte-split-pane';
@@ -237,7 +242,7 @@
                                                 {#if open_chapters.has(ch.title)}
                                                     {#each ch.exercises as ex (ex.slug)}
                                                         <a
-                                                            href={resolve(`/tutorial/${ex.slug}`)}
+                                                            href={resolve(`tutorial/${ex.slug}`)}
                                                             class="nav-exercise"
                                                             class:active={ex.slug ===
                                                                 data.exercise.slug}>
@@ -263,7 +268,7 @@
                 <div class="prose-footer">
                     {#if data.exercise.prev}
                         <a
-                            href={resolve(`/tutorial/${data.exercise.prev.slug}`)}
+                            href={resolve(`tutorial/${data.exercise.prev.slug}`)}
                             class="nav-link prev">← {data.exercise.prev.title}</a>
                     {:else}
                         <span></span>
@@ -279,7 +284,7 @@
 
                     {#if data.exercise.next}
                         <a
-                            href={resolve(`/tutorial/${data.exercise.next.slug}`)}
+                            href={resolve(`tutorial/${data.exercise.next.slug}`)}
                             class="nav-link next">{data.exercise.next.title} →</a>
                     {:else}
                         <span></span>

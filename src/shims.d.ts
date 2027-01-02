@@ -28,13 +28,6 @@ declare module 'virtual:sveltepress/theme-default' {
         previousPage?: string;
         nextPage?: string;
         suggestChangesToThisPage?: string;
-        pwa?: {
-            tip?: string;
-            close?: string;
-            reload?: string;
-            appReadyToWorkOffline?: string;
-            newContentAvailable?: string;
-        };
     };
 
     export type DefaultThemeOptions = {
@@ -58,9 +51,6 @@ declare module 'virtual:sveltepress/theme-default' {
             light?: string;
             dark?: string;
         };
-        pwa?: import('@vite-pwa/sveltekit').SvelteKitPWAOptions & {
-            darkManifest?: string;
-        };
         i18n?: ThemeI18n;
         [key: string]: unknown;
     };
@@ -78,27 +68,6 @@ declare module 'virtual:sveltepress/site' {
 
     const siteConfig: SiteConfig;
     export default siteConfig;
-}
-
-declare module 'virtual:pwa-register/svelte' {
-    import type { Writable } from 'svelte/store';
-
-    export function useRegisterSW(options?: {
-        onRegistered?: () => void;
-        onRegisterError?: (error: unknown) => void;
-    }): {
-        needRefresh: Writable<boolean>;
-        offlineReady: Writable<boolean>;
-        updateServiceWorker: (reloadPage?: boolean) => Promise<void>;
-    };
-}
-
-declare module 'virtual:pwa-info' {
-    export const pwaInfo: {
-        webManifest: {
-            linkTag: string;
-        };
-    } | null;
 }
 
 declare module 'svelte/elements' {

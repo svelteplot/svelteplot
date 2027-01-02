@@ -1,6 +1,6 @@
 <script>
     import { goto } from '$app/navigation';
-    import { resolve } from '$app/paths';
+    import { getPathFromBase } from '../utils';
 
     /**
      * @typedef {object} Props
@@ -29,7 +29,7 @@
     function handleFeatureCardClick() {
         if (!link) return;
         if (external) window.open(link, '_blank');
-        else goto(resolve(link));
+        else goto(getPathFromBase(link));
     }
 </script>
 

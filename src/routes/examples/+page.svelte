@@ -66,7 +66,7 @@
 <ul class="quick-links">
     {#each Object.keys(paths).sort( (a, b) => a.localeCompare(b) ) as group (group)}
         <li>
-            <a href={resolve(`/examples/${group}`)}
+            <a href={resolve(`examples/${group}`)}
                 >{group}</a>
         </li>
     {/each}
@@ -76,7 +76,7 @@
 <ul class="quick-links">
     {#each Object.keys(pagesByTransform).sort( (a, b) => a.localeCompare(b) ) as group (group)}
         <li>
-            <a href={resolve(`/examples/${group}`)}
+            <a href={resolve(`examples/${group}`)}
                 >{clearName(group)}</a>
         </li>
     {/each}

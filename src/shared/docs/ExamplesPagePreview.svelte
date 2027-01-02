@@ -40,7 +40,7 @@
     {#each Object.entries(paths).sort( (a, b) => a[0].localeCompare(b[0]) ) as [group, groupPages] (group)}
         <div>
             <h2 id={group}>
-                <a href={resolve(`/examples/${group}`)}
+                <a href={resolve(`examples/${group}`)}
                     >{pages[groupPages.find((p) => p.endsWith('/_index.svelte')) ?? '']?.title ??
                         group}</a>
             </h2>
@@ -54,7 +54,7 @@
                     <a
                         animate:flip
                         href={resolve(
-                            page.replace('./', '/examples/').replace('.svelte', '') as any
+                            page.replace('./', 'examples/').replace('.svelte', '') as any
                         )}
                         ><div>
                             {#if exampleImages[imageKey]}

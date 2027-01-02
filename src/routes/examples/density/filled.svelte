@@ -15,9 +15,11 @@
 
     const ds = useDark();
 
-    const { penguins } = $props<{
+    const {
+        penguins
+    }: {
         penguins: PenguinsRow[];
-    }>();
+    } = $props();
 </script>
 
 <Plot
