@@ -20,6 +20,6 @@
         {data}
         x="value"
         y="label"
-        data-sveltekit-noscroll
+        data-sveltekit-reset="false"
         href="url" />
 </Plot>

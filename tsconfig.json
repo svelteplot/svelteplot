@@ -1,20 +1,10 @@
 {
-    "extends": "./.svelte-kit/tsconfig.json",
+    "extends": "$app/tsconfig",
     "compilerOptions": {
-        "allowJs": true,
-        "checkJs": true,
-        "esModuleInterop": true,
-        "forceConsistentCasingInFileNames": true,
-        "resolveJsonModule": true,
-        "skipLibCheck": true,
         "sourceMap": true,
-        "strict": true,
-        "moduleResolution": "bundler",
-        "module": "esnext"
+        "strict": true
     },
-    // Path aliases are handled by https://kit.svelte.dev/docs/configuration#alias
-    //
-    // If you want to overwrite includes/excludes, make sure to copy over the relevant includes/excludes
-    // from the referenced tsconfig.json - TypeScript does not merge them in
+    // Path aliases come from `svelteKitOptions.alias` in vite.config.js
+    "include": ["src", "vite.config.js"],
     "exclude": ["src/content/tutorial/**", "src/content/tutorial-drafts/**"]
 }

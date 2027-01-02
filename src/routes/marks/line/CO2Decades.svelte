@@ -1,9 +1,9 @@
 <script lang="ts">
     import { Plot, Line, Pointer, Text, RectY, RuleY, Dot, selectLast } from 'svelteplot';
     import { range } from 'd3-array';
-    import { page } from '$app/stores';
+    import { page } from '$app/state';
 
-    const { co2 } = $derived($page.data.data);
+    const { co2 } = $derived(page.data.data);
 
     type CO2Decade = {
         date: Date;

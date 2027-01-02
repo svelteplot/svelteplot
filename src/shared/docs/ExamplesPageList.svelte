@@ -22,14 +22,14 @@
         return sortA - sortB;
     }
 
-    type ExamplePathname = `/examples/${string}`;
+    type ExamplePathname = `examples/${string}`;
 
     function toGroupPath(group: string): ExamplePathname {
-        return `/examples/${group}`;
+        return `examples/${group}`;
     }
 
     function toPagePath(page: string): ExamplePathname {
-        return page.replace('./', '/examples/').replace('.svelte', '') as ExamplePathname;
+        return page.replace('./', 'examples/').replace('.svelte', '') as ExamplePathname;
     }
 
     function getGroupTitle(group: string, groupPages: string[]): string {

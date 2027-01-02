@@ -12,7 +12,7 @@
     import { Plot, Raster } from 'svelteplot';
     import type { CA55Row } from '../types';
 
-    const { ca55 } = $props<{ ca55: CA55Row[] }>();
+    const { ca55 }: { ca55: CA55Row[] } = $props();
 </script>
 
 <Plot color={{ type: 'diverging', legend: true }}>

@@ -20,7 +20,7 @@
             .map((key) => ({
                 key,
                 title: allModules[`../../routes/examples/${key}.svelte`]?.title ?? key,
-                url: `/examples/${key}`
+                url: `examples/${key}`
             }))
             .filter((ex) => allModules[`../../routes/examples/${ex.key}.svelte`])
     );

@@ -1,11 +1,8 @@
 <script>
     import { afterNavigate, beforeNavigate } from '$app/navigation';
     import { page } from '$app/state';
-    import { onMount } from 'svelte';
-    import themeOptions from 'virtual:sveltepress/theme-default';
     import AjaxBar from './AjaxBar.svelte';
     import Backdrop from './Backdrop.svelte';
-    import Error from './Error.svelte';
     import {
         anchors,
         navCollapsed,
@@ -43,12 +40,6 @@
         $navCollapsed = true;
     });
 
-    let pwaComponent = $state();
-
-    onMount(async () => {
-        if (themeOptions.pwa) pwaComponent = (await import('./pwa/Pwa.svelte')).default;
-    });
-
     void rest;
 </script>
 
@@ -57,29 +48,16 @@
 {#if $showHeader}
     <Navbar />
 {/if}
-{#if page.error}
-    <Error error={page.error} />
-{:else}
-    <main class:without-header={$showHeader === false}>
-        <AjaxBar bind:this={ajaxBar} />
-        {#if $sidebar}
-            <Sidebar />
-        {/if}
-        <Backdrop
-            show={!$navCollapsed}
-            on:close={() => ($navCollapsed = true)}
-            top={56}
-            zIndex={887} />
-        {@render children?.()}
+<main class:without-header={$showHeader === false}>
+    <AjaxBar bind:this={ajaxBar} />
+    {#if $sidebar}
+        <Sidebar />
+    {/if}
+    <Backdrop show={!$navCollapsed} on:close={() => ($navCollapsed = true)} top={56} zIndex={887} />
+    {@render children?.()}
 
-        <Toc anchors={$anchors} />
-
-        {#if pwaComponent}
-            {@const SvelteComponent = pwaComponent}
-            <SvelteComponent />
-        {/if}
-    </main>
-{/if}
+    <Toc anchors={$anchors} />
+</main>
 
 <style>
     main {

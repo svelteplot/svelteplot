@@ -33,8 +33,8 @@
         return (exampleImages[imagePath] as ExampleImageModule | undefined)?.default ?? '';
     }
 
-    function getExamplePath(exampleKey: string): `/examples/${string}` {
-        return `/examples/${exampleKey}`;
+    function getExamplePath(exampleKey: string): `examples/${string}` {
+        return `examples/${exampleKey}`;
     }
 
     $effect(() => {

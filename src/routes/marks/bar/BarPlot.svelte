@@ -1,8 +1,8 @@
 <script lang="ts">
     import { Plot, BarY, RuleY } from 'svelteplot';
 
-    import { page } from '$app/stores';
-    let { alphabet } = $derived($page.data.data);
+    import { page } from '$app/state';
+    let { alphabet } = $derived(page.data.data);
 </script>
 
 <Plot grid y={{ percent: true }} marginTop={25}>

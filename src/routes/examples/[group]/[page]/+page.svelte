@@ -179,9 +179,9 @@
 
 {#if plotKey}
     <div class="breadcrumb">
-        <a href={resolve('/examples')}>Examples</a>
+        <a href={resolve('examples')}>Examples</a>
         <span>/</span>
-        <a href={resolve(`/examples/${page.params.group}`)}
+        <a href={resolve(`examples/${page.params.group}`)}
             >{page.params.group}</a>
     </div>
     <h1 class="page-title">{mod?.title}</h1>
@@ -241,7 +241,7 @@
                 {#if nav.key}
                     <a
                         href={resolve(
-                            `/examples/${nav.key}`
+                            `examples/${nav.key}`
                         )}
                         class="trigger">
                         <div class="title">

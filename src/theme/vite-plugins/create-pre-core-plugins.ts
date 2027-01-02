@@ -4,7 +4,6 @@ import process from 'node:process';
 import extractorSvelte from '@unocss/extractor-svelte';
 import { presetIcons, presetUno, transformerDirectives } from 'unocss';
 import Unocss from 'unocss/vite';
-import { SERVICE_WORKER_PATH } from '../constants.js';
 import { initHighlighter } from '../markdown/highlighter.js';
 
 const THEME_OPTIONS_MODULE = 'virtual:sveltepress/theme-default';
@@ -90,7 +89,7 @@ export default async (options?: DefaultThemeOptions) => {
                     },
                     server: {
                         fs: {
-                            allow: [SERVICE_WORKER_PATH, '../theme-default/dist/fonts']
+                            allow: ['../theme-default/dist/fonts']
                         }
                     }
                 };
